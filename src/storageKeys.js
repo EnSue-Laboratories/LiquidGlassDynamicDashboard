@@ -7,6 +7,7 @@ import {
   sanitizeCustomSearchEngines,
   sanitizeCustomTools,
   sanitizeGoogleAppOverrides,
+  sanitizeNoteText,
   sanitizeSavedThemes,
   sanitizeShortcuts,
 } from "./validators.js";
@@ -60,6 +61,8 @@ const EXTRA_STORAGE_KEYS = [
   "yd_city",
   "yd_lat",
   "yd_lon",
+  // Legacy to-do keys, kept so backups and "Reset All" still cover them.
+  "todos",
 ];
 
 const YDD_STORAGE_KEYS = new Set([
@@ -120,6 +123,7 @@ const IMPORT_VALUE_NORMALIZERS = new Map([
       sanitizeGoogleAppOverrides(value),
   ],
   ["userSavedThemes", normalizeImportedSavedThemes],
+  ["notepadText", sanitizeNoteText],
 ]);
 
 function requireArray(value, label) {

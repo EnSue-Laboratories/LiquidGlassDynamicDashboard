@@ -1,4 +1,4 @@
-/* Widgets (weather, search, quotes, tasks) */
+/* Widgets (weather, search, quotes, notes) */
 .widget-container {
   background-color: var(--bg-secondary);
   border-radius: 24px;
@@ -572,56 +572,6 @@ html.disable-animations #search-dropdown.closing {
   background-color: var(--border-color);
   margin: 8px 0;
   opacity: 0.5;
-}
-
-/* Pinned tasks */
-#pinned-tasks-widget {
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  opacity: 0;
-  animation: popup-scale 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.5s both;
-}
-.pinned-title {
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  margin-bottom: 0.25rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-#pinned-tasks-widget ul {
-  list-style: none;
-  padding: 0;
-  margin: 5px 0 0 0;
-}
-
-#pinned-tasks-widget li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 4px 0;
-  margin: 0;
-  font-size: 0.95rem;
-  color: var(--text-primary);
-  line-height: 1.4;
-}
-
-#pinned-tasks-widget li::before {
-  content: "•";
-  display: block;
-  color: var(--text-primary);
-  opacity: 0.7;
-  width: 6px;
-  text-align: left;
-}
-
-.pinned-task-dot {
-  display: none;
-}
-.pinned-task-text {
-  flex-grow: 1;
-  word-break: break-word;
 }
 
 #history-modal-btn {

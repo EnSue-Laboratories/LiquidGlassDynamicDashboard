@@ -34,7 +34,7 @@ import {
 
 // Modal configuration
 const KEY_LABELS = Object.freeze({
-  todo: "Toggle To-Do",
+  todo: "Toggle Notepad",
   ai: "Toggle AI Tools",
   apps: "Toggle Apps Launcher",
   settings: "Toggle Full Settings",
@@ -1310,8 +1310,8 @@ export class FullSettingsModal {
     pane.appendChild(
       this._section("Visibility", [
         this._row(
-          "Hide To-Do List",
-          "Hide the To-Do List button.",
+          "Hide Notepad",
+          "Hide the Notepad button and note preview card.",
           todoToggle.wrapper,
         ),
         this._row(

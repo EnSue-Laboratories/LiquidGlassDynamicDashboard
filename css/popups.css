@@ -116,182 +116,55 @@ body.loaded .corner-button {
   transform: translateY(0);
 }
 
+/* Notepad */
 #todo-popup {
   top: 80px;
   left: 4.5rem;
+  width: min(440px, calc(100vw - 6.5rem));
   transform: scale(0.85);
   transform-origin: top left;
 }
 #todo-popup.visible {
   transform: scale(1);
+  /* Become visible at once so the note can take focus on open. */
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
 }
-#todo-popup h2 {
-  text-align: center;
-  font-weight: 500;
-  margin-bottom: 1rem;
-}
-#todo-list {
-  flex-grow: 1;
-  max-height: 300px;
-  overflow-y: auto;
-  margin-bottom: 1rem;
-}
-.todo-item {
-  display: flex;
-  align-items: center;
-  padding: 0.75rem 0.5rem;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.2s;
-  word-break: break-word;
-  gap: 0.5rem;
-}
-.todo-item:hover {
+.notepad-text {
+  display: block;
+  width: 100%;
+  height: min(420px, calc(100vh - 180px));
+  min-height: 140px;
+  max-height: calc(100vh - 140px);
+  resize: vertical;
+  padding: 0.85rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
   background-color: var(--bg-hover-translucent);
-}
-.todo-checkbox {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid var(--text-secondary);
-  cursor: pointer;
-  position: relative;
-  transition: all 0.2s ease;
-  flex-shrink: 0;
-}
-.todo-checkbox:checked {
-  background-color: var(--accent-color);
-  border-color: var(--accent-color);
-}
-.todo-checkbox:checked::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 8px;
-  height: 8px;
-  background-color: var(--bg-primary);
-  border-radius: 50%;
-}
-
-.todo-item:hover .todo-checkbox:not(:checked) {
-  background-color: var(--text-secondary);
-  border-color: transparent;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M21.7312 2.26884C20.706 1.24372 19.044 1.24372 18.0188 2.26884L16.8617 3.42599L20.574 7.1383L21.7312 5.98116C22.7563 4.95603 22.7563 3.29397 21.7312 2.26884Z' fill='currentColor'/%3E%3Cpath d='M19.5133 8.19896L15.801 4.48665L7.40019 12.8875C6.78341 13.5043 6.33002 14.265 6.081 15.101L5.28122 17.7859C5.2026 18.0498 5.27494 18.3356 5.46967 18.5303C5.6644 18.725 5.95019 18.7974 6.21412 18.7188L8.89901 17.919C9.73498 17.67 10.4957 17.2166 11.1125 16.5998L19.5133 8.19896Z' fill='currentColor'/%3E%3Cpath d='M5.25 5.24999C3.59315 5.24999 2.25 6.59314 2.25 8.24999V18.75C2.25 20.4068 3.59315 21.75 5.25 21.75H15.75C17.4069 21.75 18.75 20.4068 18.75 18.75V13.5C18.75 13.0858 18.4142 12.75 18 12.75C17.5858 12.75 17.25 13.0858 17.25 13.5V18.75C17.25 19.5784 16.5784 20.25 15.75 20.25H5.25C4.42157 20.25 3.75 19.5784 3.75 18.75V8.24999C3.75 7.42156 4.42157 6.74999 5.25 6.74999H10.5C10.9142 6.74999 11.25 6.41421 11.25 5.99999C11.25 5.58578 10.9142 5.24999 10.5 5.24999H5.25Z' fill='currentColor'/%3E%3C/svg%3E")
-    center/13px no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M21.7312 2.26884C20.706 1.24372 19.044 1.24372 18.0188 2.26884L16.8617 3.42599L20.574 7.1383L21.7312 5.98116C22.7563 4.95603 22.7563 3.29397 21.7312 2.26884Z' fill='currentColor'/%3E%3Cpath d='M19.5133 8.19896L15.801 4.48665L7.40019 12.8875C6.78341 13.5043 6.33002 14.265 6.081 15.101L5.28122 17.7859C5.2026 18.0498 5.27494 18.3356 5.46967 18.5303C5.6644 18.725 5.95019 18.7974 6.21412 18.7188L8.89901 17.919C9.73498 17.67 10.4957 17.2166 11.1125 16.5998L19.5133 8.19896Z' fill='currentColor'/%3E%3Cpath d='M5.25 5.24999C3.59315 5.24999 2.25 6.59314 2.25 8.24999V18.75C2.25 20.4068 3.59315 21.75 5.25 21.75H15.75C17.4069 21.75 18.75 20.4068 18.75 18.75V13.5C18.75 13.0858 18.4142 12.75 18 12.75C17.5858 12.75 17.25 13.0858 17.25 13.5V18.75C17.25 19.5784 16.5784 20.25 15.75 20.25H5.25C4.42157 20.25 3.75 19.5784 3.75 18.75V8.24999C3.75 7.42156 4.42157 6.74999 5.25 6.74999H10.5C10.9142 6.74999 11.25 6.41421 11.25 5.99999C11.25 5.58578 10.9142 5.24999 10.5 5.24999H5.25Z' fill='currentColor'/%3E%3C/svg%3E")
-    center/13px no-repeat;
-  opacity: 0.7;
-}
-
-.todo-edit-input {
-  flex-grow: 1;
-  min-width: 0;
-  box-sizing: border-box;
-  background: var(--bg-interactive);
-  border: 1px solid var(--accent-color);
+  background-color: color-mix(in srgb, var(--bg-secondary) 75%, transparent);
   color: var(--text-primary);
-  border-radius: 4px;
-  padding: 4px 8px;
-  font-family: inherit;
-  font-size: 1rem;
+  font-size: max(1rem, 14px);
+  line-height: 1.6;
+  overflow-wrap: break-word;
   outline: none;
+  transition: border-color 0.2s ease;
 }
-
-.todo-item.dragging {
-  opacity: 0.5;
-  background-color: var(--bg-interactive-hover);
+.notepad-text::placeholder {
+  color: var(--text-placeholder);
 }
-
-.todo-item.drag-over {
-  border-top: 2px solid var(--accent-color);
+.notepad-text:focus {
+  border-color: var(--border-color);
 }
-
-.todo-footer {
-  margin-top: 1rem;
-  text-align: center;
+.notepad-status {
+  margin-top: 0.5rem;
   font-size: 0.8rem;
   color: var(--text-secondary);
-  opacity: 0.6;
+  text-align: right;
 }
-.todo-footer hr {
-  border: 0;
-  border-top: 1px solid currentColor;
-  margin: 0 auto 0.5rem auto;
-  width: 70%;
-}
-.todo-text {
-  flex-grow: 1;
-  transition:
-    opacity 0.2s,
-    color 0.2s;
-}
-.todo-item.completed .todo-text {
-  color: var(--text-secondary);
-  text-decoration: line-through;
-  opacity: 0.6;
-}
-.todo-item .action-btn {
-  background: none;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
-  opacity: 0;
-  transition:
-    opacity 0.2s,
-    background-color 0.2s,
-    color 0.2s;
-}
-.todo-item .action-btn:hover {
-  background-color: var(--bg-interactive);
-}
-.todo-item:hover .action-btn {
-  opacity: 1;
-}
-.todo-item .pin-btn.active {
-  opacity: 1;
-  color: var(--accent-color);
-}
-.todo-item .delete-btn {
-  color: #ef4444;
-}
-
-#todo-add-form {
-  display: flex;
-}
-#todo-input {
-  flex-grow: 1;
-  border: none;
-  background-color: var(--bg-interactive);
+.notepad-status.is-warning {
   color: var(--text-primary);
-  padding: 0.75rem;
-  border-radius: 8px;
-  outline: none;
-}
-#todo-input::placeholder {
-  color: var(--text-primary);
-  opacity: 0.6;
-}
-#todo-add-form button {
-  border: none;
-  background-color: var(--bg-interactive-hover);
-  color: var(--text-primary);
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  margin-left: 0.5rem;
-  font-size: 1.5rem;
-  cursor: pointer;
-  transition: background-color 0.2s;
+  font-weight: 500;
 }
 
 #ai-tools-popup {

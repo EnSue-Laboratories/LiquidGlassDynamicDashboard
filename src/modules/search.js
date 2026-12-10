@@ -2756,10 +2756,6 @@ export class Search {
     this._syncGlassSurface(this.els.dropdown, { hideQuote: true });
 
     this.showGoogleAiHint();
-
-    import("../utils.js").then((utils) => {
-      utils.completeDefaultTask("dt-4");
-    });
   }
 
   showGoogleAiHint() {

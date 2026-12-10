@@ -68,6 +68,14 @@ export class CommandPalette {
         action: () => window.__fullSettingsModalInstance?.open(),
       },
       {
+        id: "notepad",
+        name: "Open Notepad",
+        icon: "📝",
+        shortcut: () => this.getShortcutLabel("todo"),
+        // Defer so the palette click does not count as an outside click.
+        action: () => setTimeout(() => window.YD_Notepad?.open(), 0),
+      },
+      {
         id: "zen-mode",
         name: "Toggle Zen Mode",
         icon: "🧘",
@@ -526,6 +534,8 @@ export class CommandPalette {
     if (command?.id === "voice-search") {
       return state.get("hideVoiceSearch") !== true;
     }
+
+    if (command?.id === "notepad") return state.get("showTodo") !== false;
 
     if (command?.id === "glow-effect") {
       return state.get("disableAnimations") !== true;
@@ -1110,6 +1120,7 @@ export class CommandPalette {
   getCommandShortcutAction(command) {
     const aliases = {
       "settings-full": "settings",
+      notepad: "todo",
       "zen-mode": "zen",
       "voice-search": "voice",
       "clock-type": "clock",

@@ -65,7 +65,7 @@
 
 Most new-tab dashboards are either too simple or overloaded with distractions. **YDD** gives you a focused, flexible command center that adapts to the way you work:
 
-* **🔒 Privacy First:** No account, analytics, or behavioral profiles. Your history, tasks, links, settings, and news cache stay in your browser.
+* **🔒 Privacy First:** No account, analytics, or behavioral profiles. Your history, notes, links, settings, and news cache stay in your browser.
 * **🏎️ Fast & Lightweight:** Built with vanilla JavaScript and no heavy framework, keeping the dashboard responsive and quick to load.
 * **⌨️ Command-Driven:** Use the Command Palette, customizable shortcuts, and search bang commands to reach actions, tools, and services quickly.
 * **🎨 Personal by Design:** Shape the experience with custom themes, backgrounds, icons, widget visibility, and separate Mini and Full Settings.
@@ -79,9 +79,9 @@ YourDynamicDashboard has been heavily upgraded with the "Performance & Scaling" 
 
 | Category | Premium Features |
 | :--- | :--- |
-| **🤖 Interaction** | <li>**Local Search History:** Native-feeling, privacy-first search history with real-time filtering and auto-delete.</li><li>**Command Palette:** Press `Ctrl+K` or `Cmd+K` to access dashboard actions, settings, tools, and search from one keyboard-driven panel.</li><li>**Drag & Drop Engine:** Reorder To-Do tasks, AI Tools, and Google Apps seamlessly.</li><li>**Voice Search:** Hands-free control with privacy-browser fallback support.</li><li>**Zen Mode:** Press `Z` to banish all clutter. Only the clock and wallpaper remain.</li> |
+| **🤖 Interaction** | <li>**Local Search History:** Native-feeling, privacy-first search history with real-time filtering and auto-delete.</li><li>**Command Palette:** Press `Ctrl+K` or `Cmd+K` to access dashboard actions, settings, tools, and search from one keyboard-driven panel.</li><li>**Drag & Drop Engine:** Reorder AI Tools and Google Apps seamlessly.</li><li>**Voice Search:** Hands-free control with privacy-browser fallback support.</li><li>**Zen Mode:** Press `Z` to banish all clutter. Only the clock and wallpaper remain.</li> |
 | **🎨 Personalization** | <li>**Custom Icons:** Upload and set your own image icons for individual web shortcuts.</li><li>**Theme Generator:** Create custom themes with advanced color and gradient support.</li><li>**BG Blur Control:** Adjust the blur intensity of custom backgrounds for perfect UI readability.</li><li>**Random Backgrounds:** Fetch fresh wallpapers automatically, and **Freeze** the ones you love.</li> |
-| **☁️ Utilities** | <li>**Advanced Weather:** Live local weather including daily Min/Max temperatures. No API keys required.</li><li>**Expanded Search:** Switch engines or platforms with commands such as `!g`, `!yt`, `!sp`, and `!w`, with Perplexity, Google AI Search, and optional online suggestions available.</li><li>**RSS News Feeds:** Follow selected publishers through an optional, customizable news feed.</li><li>**Widget Expansion:** More granular visibility combinations (e.g., Search & Quote, Weather & Quote).</li> |
+| **☁️ Utilities** | <li>**Notepad:** Press `T` or the top-left button and start typing. One plain-text note that saves as you type.</li><li>**Advanced Weather:** Live local weather including daily Min/Max temperatures. No API keys required.</li><li>**Expanded Search:** Switch engines or platforms with commands such as `!g`, `!yt`, `!sp`, and `!w`, with Perplexity, Google AI Search, and optional online suggestions available.</li><li>**RSS News Feeds:** Follow selected publishers through an optional, customizable news feed.</li><li>**Widget Expansion:** More granular visibility combinations (e.g., Search & Quote, Weather & Quote).</li> |
 | **⚡ Quick Access** | <li>**Separated Settings:** Use Mini Settings for everyday controls and Full Settings for advanced configuration.</li><li>**Custom Integrations:** Add your own AI tools, social links, search engines, and apps.</li><li>**Backup & Restore:** Export and import your settings, including background data.</li><li>**UI Toggles:** Hide greetings and editable text instantly via settings or custom shortcut keys.</li><li>**Link Direction:** Control exactly how and where your shortcut links open.</li><li>**Layout Flexibility:** Dock your Shortcuts bar to either the Top or Bottom of the screen.</li> |
 
 ### 🎨 The Showcase
@@ -163,7 +163,7 @@ By default, Zen Browser does not open extensions on New Tabs. You must enable th
 <details>
 <summary><strong>⚠️ Settings Not Saving? (LibreWolf / Zen)</strong></summary>
 
-If your Theme, Location, or To-Do list resets every time you close the browser:
+If your Theme, Location, or Notepad resets every time you close the browser:
 * This happens because **"Delete cookies and site data when closed"** is enabled in your browser settings.
 * **Fix:** Add an **Exception** for this extension in your Privacy & Security settings, or disable the auto-delete feature to allow `localStorage` to save your preferences.
 

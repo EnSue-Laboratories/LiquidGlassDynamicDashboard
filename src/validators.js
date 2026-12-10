@@ -15,6 +15,7 @@ export const MAX_CUSTOM_SEARCH_QUERY_PARAM_LENGTH = 64;
 export const MAX_CUSTOM_APPS = 20;
 export const MAX_CUSTOM_APP_NAME_LENGTH = 35;
 export const MAX_CUSTOM_APP_URL_LENGTH = 2048;
+export const MAX_NOTE_LENGTH = 100_000;
 
 // Theme value validation
 export const THEME_COLOR_KEYS = Object.freeze([
@@ -430,6 +431,18 @@ export function sanitizeShortcuts(value) {
     }
   }
   return sanitized;
+}
+
+// Notepad validation
+export function sanitizeNoteText(value) {
+  if (typeof value !== "string") throw new TypeError("Invalid note text");
+  const text = value.replace(/\r\n?/g, "\n");
+  if (text.length <= MAX_NOTE_LENGTH) return text;
+  // Never split a surrogate pair when trimming to the cap.
+  const end = /[\uD800-\uDBFF]/.test(text[MAX_NOTE_LENGTH - 1])
+    ? MAX_NOTE_LENGTH - 1
+    : MAX_NOTE_LENGTH;
+  return text.slice(0, end);
 }
 
 // Keyboard validation
