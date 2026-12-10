@@ -1,5 +1,7 @@
 import {
+  DYNAMIC_BG_ACCENTS,
   DYNAMIC_BG_DIMS,
+  DYNAMIC_BG_FRAMES,
   DYNAMIC_BG_QUALITIES,
   DYNAMIC_BG_SPEEDS,
 } from "./config.js";
@@ -42,6 +44,14 @@ export function normalizeDynamicBackgroundSetting(key, value) {
     if (DYNAMIC_BG_DIMS.includes(dim)) return dim;
     throw new TypeError("Invalid dynamic background dim");
   }
+  if (key === "dynamicBgFrame") {
+    if (DYNAMIC_BG_FRAMES.includes(value)) return value;
+    throw new TypeError("Invalid dynamic background frame colour");
+  }
+  if (key === "dynamicBgAccent") {
+    if (Object.hasOwn(DYNAMIC_BG_ACCENTS, value)) return value;
+    throw new TypeError("Invalid dynamic background accent");
+  }
   if (key === "dynamicBgQuality") {
     if (Object.hasOwn(DYNAMIC_BG_QUALITIES, value)) return value;
     throw new TypeError("Invalid dynamic background quality");
@@ -55,6 +65,8 @@ export const DYNAMIC_BG_SETTING_KEYS = Object.freeze([
   "dynamicBgSpeed",
   "dynamicBgDim",
   "dynamicBgQuality",
+  "dynamicBgAccent",
+  "dynamicBgFrame",
 ]);
 
 // Theme value validation

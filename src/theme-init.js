@@ -46,7 +46,7 @@ try {
   if (localStorage.getItem("dynamicBgPreset") === null) {
     localStorage.setItem(
       "dynamicBgPreset",
-      hasExistingYddData ? '""' : '"carbon"',
+      hasExistingYddData ? '""' : '"terrace"',
     );
     if (hasExistingYddData && localStorage.getItem("normalThemeId") === null) {
       localStorage.setItem("normalThemeId", '"default-dark"');
@@ -65,7 +65,7 @@ try {
     "theme-6": "#0A043C",
     "theme-7": "#0f0f15",
     "theme-8": "#ded6ff",
-    "graphite": "#232323",
+    "graphite": "#1e1e1e",
   };
 
   var THEME_DARK_COLORS = {
@@ -390,22 +390,26 @@ try {
 
   // Dynamic background preload: paint the preset's static fallback on first
   // paint so the canvas can cross-fade in without a flash of the old theme.
-  var DYNAMIC_BG_BASES = {
-    carbon: "#14171b",
-    lumen: "#060408",
-    eclipse: "#040202",
-    satin: "#050506",
-    redline: "#030304",
-    bronze: "#030202",
-    pebble: "#1e1e1f",
-    prism: "#040405",
-  };
+  var DYNAMIC_BG_IDS = [
+    "terrace",
+    "pebble",
+    "bronze",
+    "trail",
+    "seam",
+    "ribbon",
+    "halo",
+  ];
+  var dynamicBgFrame = readStoredString(
+    localStorage.getItem("dynamicBgFrame"),
+    "#1e1e1e",
+  );
+  if (!/^#[0-9a-f]{6}$/i.test(dynamicBgFrame)) dynamicBgFrame = "#1e1e1e";
   var dynamicBgPreset = readStoredString(
     localStorage.getItem("dynamicBgPreset"),
     "",
   );
   if (
-    Object.prototype.hasOwnProperty.call(DYNAMIC_BG_BASES, dynamicBgPreset) &&
+    DYNAMIC_BG_IDS.indexOf(dynamicBgPreset) !== -1 &&
     gm !== "true" &&
     (dm === null || dm === "true") &&
     !imgUrl &&
@@ -418,8 +422,11 @@ try {
       "data-dynamic-bg-preload",
       dynamicBgPreset,
     );
-    document.documentElement.style.backgroundColor =
-      DYNAMIC_BG_BASES[dynamicBgPreset];
+    document.documentElement.style.setProperty(
+      "--ydd-dbg-frame",
+      dynamicBgFrame,
+    );
+    document.documentElement.style.backgroundColor = dynamicBgFrame;
   }
 
   // IndexedDB background preload

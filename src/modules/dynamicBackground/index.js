@@ -1,5 +1,9 @@
 import { state } from "../../state.js";
-import { DYNAMIC_BG_QUALITIES, DYNAMIC_BG_SPEEDS } from "../../config.js";
+import {
+  DYNAMIC_BG_ACCENTS,
+  DYNAMIC_BG_QUALITIES,
+  DYNAMIC_BG_SPEEDS,
+} from "../../config.js";
 import { getPreset, PRESETS } from "./presets/index.js";
 import { ShaderRenderer } from "./renderer.js";
 import { bindMiniDynamicBackgroundSelect } from "./settingsSection.js";
@@ -21,6 +25,8 @@ const SETTING_KEYS = new Set([
   "dynamicBgSpeed",
   "dynamicBgDim",
   "dynamicBgQuality",
+  "dynamicBgAccent",
+  "dynamicBgFrame",
 ]);
 // Wall-clock time wraps every 3 hours so float32 precision stays fine in the
 // shaders; every tab derives the same phase from Date.now().
@@ -51,8 +57,9 @@ export class DynamicBackground {
     this.cssWidth = 0;
     this.cssHeight = 0;
     this.pointer = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, movedAt: 0 };
-    this.anchor = [0, 0, 0];
-    this.anchorCheckedAt = 0;
+    this.layout = null;
+    this.layoutTarget = null;
+    this.layoutCheckedAt = 0;
     this.lastPublished = { preset: null, motion: null };
     this.stats = { compileMs: null, firstFrameMs: null };
     this.reduceMotionQuery = window.matchMedia?.(
@@ -131,11 +138,14 @@ export class DynamicBackground {
     window.__yddDynamicBackground = this;
     bindMiniDynamicBackgroundSelect();
     this.sync();
-    // Web fonts can move the clock after the first frame; re-place anchors.
+    // Web fonts can move the clock after the first frame; re-measure.
     document.fonts?.ready?.then(() => {
-      if (!this.activePreset?.anchor || this.renderMode !== "webgl") return;
-      this.measureAnchor();
-      if (this.motion !== "live") this.renderStill();
+      if (!this.activePreset || this.renderMode !== "webgl") return;
+      this.measureLayout();
+      if (this.motion !== "live") {
+        this.stepLayout(0, true);
+        this.renderStill();
+      }
     });
   }
 
@@ -233,6 +243,10 @@ export class DynamicBackground {
     }
 
     const presetChanged = this.activePreset?.id !== preset.id;
+    root.style.setProperty(
+      "--ydd-dbg-frame",
+      state.get("dynamicBgFrame") || "#1e1e1e",
+    );
     this.activePreset = preset;
     document.body.dataset.dynamicBg = preset.id;
 
@@ -312,7 +326,7 @@ export class DynamicBackground {
     }
     this.cssWidth = width;
     this.cssHeight = height;
-    if (this.activePreset?.anchor) this.measureAnchor();
+    this.measureLayout();
     this.renderScale = scale;
     this.renderer.setSize(
       Math.max(1, Math.round(width * scale)),
@@ -375,39 +389,142 @@ export class DynamicBackground {
       cssHeight: this.cssHeight,
       pointerX: this.pointer.x,
       pointerY: this.pointer.y,
-      anchor: this.anchor,
+      anchor: this.layout?.anchor,
+      hero: this.layout?.hero,
+      calm: this.layout?.calm,
+      text: this.layout?.text,
+      accent: this.getAccent(),
+      ground: this.getGround(),
     };
   }
 
-  // Object scenes sit above the clock (or beside it when there is no room)
-  // so the form complements the time instead of colliding with it.
-  measureAnchor() {
+  // Composition is driven by the page, not baked-in positions:
+  //  - hero: the open area beside the clock, away from the widget column,
+  //    where each scene puts its colour, detail and motion;
+  //  - calm: the widget column's rectangle, which main() quiets down;
+  //  - anchor: a small focal spot above (or beside) the clock for object
+  //    scenes, so a form complements the time instead of covering it.
+  measureLayout() {
     const w = this.cssWidth || window.innerWidth;
     const h = this.cssHeight || window.innerHeight;
-    const clock = document.querySelector(".master-clock-container") ||
-      document.getElementById("digital-clock-container");
-    const rect = clock?.getBoundingClientRect();
+    const toP = (x, y) => [(x - w / 2) / h, (h / 2 - y) / h];
+    const visible = (el) => {
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 4 || rect.height < 4) return null;
+      const style = getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") return null;
+      return rect;
+    };
+    const zen = document.body.classList.contains("zen-mode");
+    const widgets = zen ? null : visible(document.querySelector(".column-right"));
+    const clock = visible(document.querySelector(".master-clock-container")) ||
+      visible(document.getElementById("digital-clock-container"));
+    const textBlock = visible(document.querySelector(".column-left")) || clock;
+
+    // Calm region: the widget column plus a little breathing room.
+    let calm = [0, 0, 0, 0];
+    if (widgets) {
+      const pad = 18;
+      const [x0, y1] = toP(widgets.left - pad, widgets.top - pad);
+      const [x1, y0] = toP(widgets.right + pad, widgets.bottom + pad);
+      calm = [x0, y0, x1, y1];
+    }
+
+    // Hero: the largest open area. Widgets on the right -> the space left
+    // of them; widgets stacked below -> the space above; none -> centre-left.
+    let hx = w * 0.42;
+    let hy = h * 0.46;
+    let hr = Math.max(w, h) * 0.5;
+    if (widgets && widgets.left > w * 0.35) {
+      hx = widgets.left * 0.5;
+      hr = Math.max(widgets.left * 0.55, h * 0.35);
+      if (textBlock) hy = textBlock.top + textBlock.height * 0.5;
+    } else if (widgets && widgets.top > h * 0.3) {
+      hx = w * 0.5;
+      hy = widgets.top * 0.5;
+      hr = Math.max(widgets.top * 0.6, w * 0.3);
+    } else if (textBlock) {
+      hx = textBlock.left + textBlock.width * 0.5;
+      hy = textBlock.top + textBlock.height * 0.5;
+    }
+    const [hpx, hpy] = toP(hx, hy);
+
+    // Anchor for small object scenes.
     const radius = Math.max(34, Math.min(58, h * 0.062));
-    let x = w * 0.25;
-    let y = h * 0.3;
-    if (rect && rect.width > 0 && rect.height > 0) {
-      x = rect.left + rect.width / 2;
-      const room = rect.top;
+    let ax = hx;
+    let ay = h * 0.3;
+    if (clock) {
+      ax = clock.left + clock.width / 2;
+      const room = clock.top;
       if (room >= radius * 2 + 64) {
-        y = rect.top - radius - Math.min(56, (room - radius * 2) * 0.35);
-      } else if (rect.left >= radius * 2 + 48) {
-        x = rect.left - radius - 32;
-        y = rect.top + rect.height / 2;
+        ay = clock.top - radius - Math.min(56, (room - radius * 2) * 0.35);
+      } else if (clock.left >= radius * 2 + 48) {
+        ax = clock.left - radius - 32;
+        ay = clock.top + clock.height / 2;
       } else {
-        y = Math.max(radius + 16, rect.top - radius - 12);
+        ay = Math.max(radius + 16, clock.top - radius - 12);
       }
     }
-    // Convert CSS px (y down) to p units (y up, centred, divided by height).
-    this.anchor = [(x - w / 2) / h, (h / 2 - y) / h, radius / h];
+    let anchor = [...toP(ax, ay), radius / h];
+    // "text" anchors frame the clock and greeting block instead.
+    if (this.activePreset?.anchor === "text" && textBlock) {
+      const cx = textBlock.left + textBlock.width / 2;
+      const cy = textBlock.top + textBlock.height / 2;
+      const size = Math.max(
+        textBlock.width / 2 + 60,
+        (textBlock.height / 2 + 48) / 0.62,
+      );
+      anchor = [...toP(cx, cy), size / h];
+    }
+
+    // Text block (clock + greeting) so bright features can route around it.
+    let text = [-0.62, -0.14, -0.2, 0.14];
+    if (textBlock) {
+      const [tx0, ty1] = toP(textBlock.left, textBlock.top);
+      const [tx1, ty0] = toP(textBlock.right, textBlock.bottom);
+      text = [tx0, ty0, tx1, ty1];
+    }
+
+    this.layoutTarget = {
+      anchor,
+      text,
+      hero: [hpx, hpy, hr / h],
+      calm,
+    };
+    if (!this.layout) this.layout = structuredClone(this.layoutTarget);
+  }
+
+  // Ease layout changes (resize, widgets toggled) instead of popping.
+  stepLayout(dt, snap = false) {
+    if (!this.layoutTarget) return;
+    if (snap || !this.layout) {
+      this.layout = structuredClone(this.layoutTarget);
+      return;
+    }
+    const k = 1 - Math.exp(-dt * 5);
+    ["anchor", "hero", "calm", "text"].forEach((key) => {
+      const cur = this.layout[key];
+      const target = this.layoutTarget[key];
+      for (let i = 0; i < cur.length; i += 1) {
+        cur[i] += (target[i] - cur[i]) * k;
+      }
+    });
+  }
+
+  getGround() {
+    const hex = state.get("dynamicBgFrame") || "#1e1e1e";
+    return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  }
+
+  getAccent() {
+    const choice = DYNAMIC_BG_ACCENTS[state.get("dynamicBgAccent")];
+    return choice || this.activePreset?.accent || DYNAMIC_BG_ACCENTS.graphite;
   }
 
   renderStill() {
     if (!this.activePreset || this.renderMode !== "webgl") return;
+    this.stepLayout(0, true);
     this.pointer.x = this.pointer.y = this.pointer.vx = this.pointer.vy = 0;
     const ok = this.renderer.render(
       this.activePreset,
@@ -427,10 +544,11 @@ export class DynamicBackground {
     this.lastFrameAt = now;
     this.stepPointer(now, dt);
     // Layout can shift (clock style, widgets); re-measure about once a second.
-    if (this.activePreset.anchor && now - this.anchorCheckedAt > 1000) {
-      this.anchorCheckedAt = now;
-      this.measureAnchor();
+    if (now - this.layoutCheckedAt > 1000) {
+      this.layoutCheckedAt = now;
+      this.measureLayout();
     }
+    this.stepLayout(dt);
     const introProgress = this.introStart === null
       ? 1
       : (now - this.introStart) / (INTRO_SECONDS * 1000);

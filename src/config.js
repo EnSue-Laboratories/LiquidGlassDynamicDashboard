@@ -119,11 +119,13 @@ export const CONFIG = {
     darkSignalBackgroundActive: true,
     darkSignalBackgroundEverActivated: false,
     darkSignalBackgroundHintCount: 0,
-    dynamicBgPreset: "carbon",
+    dynamicBgPreset: "terrace",
     dynamicBgMotion: true,
     dynamicBgSpeed: "normal",
     dynamicBgDim: 0,
     dynamicBgQuality: "balanced",
+    dynamicBgAccent: "auto",
+    dynamicBgFrame: "#1e1e1e",
     transparencyActive: true,
     grayscaleActive: true,
     normalThemeId: "graphite",
@@ -150,7 +152,7 @@ export const CONFIG = {
 };
 
 // Dynamic background options
-// Fresh installs start on the Graphite theme with the Carbon dynamic
+// Fresh installs start on the Graphite theme with the Terrace dynamic
 // background; src/theme-init.js pins existing users to their previous look.
 export const DYNAMIC_BG_SPEEDS = Object.freeze({
   calm: 0.55,
@@ -158,6 +160,25 @@ export const DYNAMIC_BG_SPEEDS = Object.freeze({
   lively: 1.6,
 });
 export const DYNAMIC_BG_DIMS = Object.freeze([0, 15, 30, 45]);
+// Accent colours (linear RGB). "auto" keeps each scene's own palette.
+export const DYNAMIC_BG_ACCENTS = Object.freeze({
+  auto: null,
+  graphite: Object.freeze([0.62, 0.66, 0.72]),
+  champagne: Object.freeze([1.0, 0.72, 0.42]),
+  ember: Object.freeze([1.0, 0.30, 0.08]),
+  violet: Object.freeze([0.55, 0.25, 1.0]),
+  cobalt: Object.freeze([0.12, 0.38, 1.0]),
+  jade: Object.freeze([0.10, 0.85, 0.55]),
+});
+// Ground colour options: the browser frame the page should blend into.
+// #1e1e1e is sampled from Ego Lite's window frame and tab strip.
+export const DYNAMIC_BG_FRAMES = Object.freeze([
+  "#1e1e1e",
+  "#232323",
+  "#1a1a1a",
+  "#141414",
+  "#0a0a0a",
+]);
 // pixelBudget caps the internal render size; fps caps the frame rate.
 export const DYNAMIC_BG_QUALITIES = Object.freeze({
   eco: Object.freeze({ pixelBudget: 1_000_000, maxScale: 1, fps: 30 }),

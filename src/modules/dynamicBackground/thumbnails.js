@@ -11,13 +11,20 @@ const THUMB_WIDTH = 320;
 const THUMB_HEIGHT = 180;
 // Thumbnails stand in for a full screen, so size details for one.
 const VIRTUAL_CSS_HEIGHT = 900;
-const DEFAULT_ANCHOR = [-0.42, 0.2, 0.058];
+// A representative desktop layout (clock left, widget column right), used
+// when the live layout is unavailable, so tiles show the real composition.
+const DEFAULT_LAYOUT = {
+  anchor: [-0.42, 0.2, 0.058],
+  hero: [-0.45, 0.02, 0.5],
+  calm: [0.12, -0.36, 0.72, 0.38],
+  text: [-0.62, -0.12, -0.24, 0.12],
+};
 
 export function getCachedThumbnail(id) {
   return cache.get(id) || null;
 }
 
-export function renderThumbnails(onEach, anchor = null) {
+export function renderThumbnails(onEach, layout = null, accentFor = null) {
   if (pending) {
     pending.listeners.push(onEach);
     cache.forEach((url, id) => onEach(id, url));
@@ -40,9 +47,10 @@ export function renderThumbnails(onEach, anchor = null) {
       resolve();
       return;
     }
+    const live = layout?.hero ? layout : DEFAULT_LAYOUT;
     // Object scenes get a slightly larger form so it reads at tile size.
-    const base = anchor && anchor[2] > 0 ? anchor : DEFAULT_ANCHOR;
-    const thumbAnchor = [base[0] * 0.9, base[1] * 0.8, base[2] * 1.7];
+    const a = live.anchor || DEFAULT_LAYOUT.anchor;
+    const thumbAnchor = [a[0] * 0.9, a[1] * 0.8, a[2] * 1.7];
     let index = 0;
     const step = () => {
       const preset = todo[index];
@@ -59,6 +67,10 @@ export function renderThumbnails(onEach, anchor = null) {
           intro: 1,
           cssHeight: VIRTUAL_CSS_HEIGHT,
           anchor: thumbAnchor,
+          hero: live.hero,
+          calm: live.calm,
+          text: live.text || DEFAULT_LAYOUT.text,
+          accent: accentFor?.(preset) || preset.accent,
         })) {
           const url = canvas.toDataURL("image/png");
           cache.set(preset.id, url);

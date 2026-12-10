@@ -1,25 +1,25 @@
-import carbon from "./carbon.js";
-import lumen from "./lumen.js";
-import eclipse from "./eclipse.js";
-import satin from "./satin.js";
-import redline from "./redline.js";
-import bronze from "./bronze.js";
+import terrace from "./terrace.js";
 import pebble from "./pebble.js";
-import prism from "./prism.js";
+import bronze from "./bronze.js";
+import ribbon from "./ribbon.js";
+import halo from "./halo.js";
+import seam from "./seam.js";
+import trail from "./trail.js";
 
-// Display order in settings. The first entry is the default preset.
+// Display order in settings runs quiet to vivid: matte graphite, the small
+// object, the warm edge-lit fan, then the saturated scenes.
+// DEFAULT_PRESET_ID is the fresh-install default.
 export const PRESETS = Object.freeze([
-  carbon,
-  lumen,
-  eclipse,
-  satin,
-  redline,
-  bronze,
+  terrace,
   pebble,
-  prism,
+  bronze,
+  trail,
+  seam,
+  ribbon,
+  halo,
 ]);
 
-export const DEFAULT_PRESET_ID = "carbon";
+export const DEFAULT_PRESET_ID = "terrace";
 
 export const PRESET_IDS = Object.freeze(PRESETS.map((preset) => preset.id));
 

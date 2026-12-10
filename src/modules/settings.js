@@ -777,7 +777,7 @@ export const THEMES = {
       type: "dark",
       name: "Graphite",
       colors: {
-        "--bg-primary": "#232323",
+        "--bg-primary": "#1e1e1e",
         "--bg-secondary": "#2a2a2a",
         "--bg-tertiary": "#2c2c2c",
         "--accent-color": "#e7e0e8",

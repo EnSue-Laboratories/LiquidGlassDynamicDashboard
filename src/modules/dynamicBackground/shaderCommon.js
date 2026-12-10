@@ -20,6 +20,24 @@
 //   uAnchor   focal point for object scenes: xy centre and z radius in p
 //             units, measured from the clock so objects sit beside text,
 //             never under it. (0,0,0) for presets that do not use it.
+//   uAccent   linear RGB accent colour: the preset's own by default, or the
+//             Accent setting. Vibrant scenes derive their palette from it.
+//   uHero     where the scene's energy belongs: xy centre and z radius (p
+//             units) of the open area beside the clock, away from widgets.
+//   uCalm     xmin, ymin, xmax, ymax (p units) of the widget column. main()
+//             calms the scene there (dimmer, less saturated, still with
+//             gradient for glass to refract). Empty when widgets are hidden.
+//   uText     xmin, ymin, xmax, ymax (p units) of the clock + greeting
+//             block. Bright features should pass beside, above or below it.
+//   uGround   the browser frame colour (display-encoded RGB, default Ego's
+//             #1e1e1e). Scenes render light over black; main() lays that
+//             light over this ground so unlit areas, and every viewport edge,
+//             are the same neutral charcoal as the browser chrome. Scenes
+//             can deepen it locally through gShade (eased out at edges).
+//
+// The shared metal library below gives every scene the same studio and the
+// same Fresnel / anisotropic specular model, so the presets read as one
+// family of materials rather than unrelated pictures.
 
 export const VERTEX_SHADER = `#version 300 es
 void main() {
@@ -38,8 +56,17 @@ uniform float uPx;
 uniform float uIntro;
 uniform vec2 uPointer;
 uniform vec3 uAnchor;
+uniform vec3 uAccent;
+uniform vec3 uHero;
+uniform vec4 uCalm;
+uniform vec3 uGround;
+uniform vec4 uText;
 
 out vec4 outColor;
+
+// Scenes may lower gShade (0..1) to let the frame-coloured ground fall into
+// shadow under their forms; main() eases it back to 1 at the viewport edge.
+float gShade = 1.0;
 
 const float PI = 3.14159265359;
 const float TAU = 6.28318530718;
@@ -88,6 +115,117 @@ float ign(vec2 frag) {
   return fract(52.9829189 * fract(dot(frag, vec2(0.06711056, 0.00583715))));
 }
 
+// ---- metal library ------------------------------------------------------
+
+float schlick(float cosT) {
+  float m = 1.0 - clamp(cosT, 0.0, 1.0);
+  float m2 = m * m;
+  return m2 * m2 * m;
+}
+
+vec3 fresnelMetal(vec3 f0, float cosT) {
+  return f0 + (1.0 - f0) * schlick(cosT);
+}
+
+// Rounded rectangle in (azimuth, elevation) space, soft-edged.
+float softRect(vec2 s, vec2 c, vec2 halfSize, float soft) {
+  vec2 q = abs(s - c) - halfSize;
+  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+  return 1.0 - smoothstep(-soft, soft, d);
+}
+
+// Procedural studio: black room, a large soft overhead box, a long low
+// key strip, a narrow vertical rim strip and a faint floor bounce. y is up,
+// +z points back toward the viewer. lean rotates the rig around y (slow
+// light motion plus the pointer); rough widens every light.
+vec3 studio(vec3 r, float lean, float rough) {
+  r = normalize(r);
+  float az = atan(r.x, r.z) + lean;
+  az = mod(az + PI, TAU) - PI;
+  float el = asin(clamp(r.y, -1.0, 1.0));
+  vec2 s = vec2(az, el);
+  float soft = 0.05 + rough * 0.45;
+  vec3 col = vec3(0.0);
+  col += vec3(0.80, 0.82, 0.86) * softRect(s, vec2(0.2, 1.15), vec2(0.9, 0.22), soft * 1.6);
+  col += vec3(1.25, 1.25, 1.28) * softRect(s, vec2(-0.85, 0.32), vec2(0.75, 0.035), soft);
+  col += uAccent * 1.1 * softRect(s, vec2(1.35, 0.15), vec2(0.04, 0.55), soft);
+  col += vec3(0.05, 0.052, 0.06) * smoothstep(-0.1, 0.7, el);
+  col += vec3(0.008) * smoothstep(0.0, -0.8, el);
+  return col;
+}
+
+// Metal reflection. Anisotropic finishes average the studio along the
+// brush direction t, which stretches highlights the way brushed or
+// lathe-turned metal does.
+vec3 metal(vec3 n, vec3 v, vec3 f0, float rough, vec3 t, float aniso, float lean) {
+  vec3 r = reflect(-v, n);
+  vec3 f = fresnelMetal(f0, dot(n, v));
+  if (aniso <= 0.0) return f * studio(r, lean, rough);
+  vec3 acc = vec3(0.0);
+  float wsum = 0.0;
+  for (int i = -3; i <= 3; i++) {
+    float k = float(i) / 3.0;
+    float w = 1.0 - 0.6 * k * k;
+    acc += studio(r + t * k * aniso, lean, rough) * w;
+    wsum += w;
+  }
+  return f * acc / wsum;
+}
+
+// Signed distance to a quadratic Bezier (A, B, C) and the closest curve
+// parameter (after iq). Sign is positive on the left of travel.
+vec2 bezierSD(vec2 pos, vec2 A, vec2 B, vec2 C) {
+  vec2 a = B - A;
+  vec2 b = A - 2.0 * B + C;
+  vec2 c = a * 2.0;
+  vec2 d = A - pos;
+  float kk = 1.0 / max(dot(b, b), 1e-6);
+  float kx = kk * dot(a, b);
+  float ky = kk * (2.0 * dot(a, a) + dot(d, b)) / 3.0;
+  float kz = kk * dot(d, a);
+  float p = ky - kx * kx;
+  float q = kx * (2.0 * kx * kx - 3.0 * ky) + kz;
+  float h = q * q + 4.0 * p * p * p;
+  float tt;
+  if (h >= 0.0) {
+    h = sqrt(h);
+    vec2 x = (vec2(h, -h) - q) / 2.0;
+    vec2 uvr = sign(x) * pow(abs(x), vec2(1.0 / 3.0));
+    tt = clamp(uvr.x + uvr.y - kx, 0.0, 1.0);
+  } else {
+    float z = sqrt(-p);
+    float v = acos(clamp(q / (p * z * 2.0), -1.0, 1.0)) / 3.0;
+    float m = cos(v);
+    float n = sin(v) * 1.732050808;
+    vec3 t3 = clamp(vec3(m + m, -n - m, n - m) * z - kx, 0.0, 1.0);
+    vec2 q1 = d + (c + b * t3.x) * t3.x;
+    vec2 q2 = d + (c + b * t3.y) * t3.y;
+    tt = dot(q1, q1) < dot(q2, q2) ? t3.x : t3.y;
+  }
+  vec2 P = mix(mix(A, B, tt), mix(B, C, tt), tt);
+  vec2 tg = normalize(2.0 * (1.0 - tt) * (B - A) + 2.0 * tt * (C - B) + 1e-6);
+  return vec2(tg.x * (pos.y - P.y) - tg.y * (pos.x - P.x), tt);
+}
+
+// Hue rotation in YIQ space (keeps luminance): handy for deriving a
+// scene's secondary colours from the accent.
+vec3 hueRotate(vec3 c, float a) {
+  const mat3 toYIQ = mat3(0.299, 0.596, 0.211, 0.587, -0.274, -0.523, 0.114, -0.322, 0.312);
+  const mat3 toRGB = mat3(1.0, 1.0, 1.0, 0.956, -0.272, -1.106, 0.621, -0.647, 1.703);
+  vec3 yiq = toYIQ * c;
+  float h = atan(yiq.z, yiq.y) + a;
+  float ch = length(yiq.yz);
+  return max(toRGB * vec3(yiq.x, ch * cos(h), ch * sin(h)), 0.0);
+}
+
+// Thin-film interference tint (anodized / heat-tinted metal): the colour
+// shifts with viewing angle and film thickness around a base hue.
+vec3 thinFilm(float cosT, float thickness, vec3 base) {
+  float ph = thickness * (1.4 - 0.6 * cosT);
+  vec3 film = 0.5 + 0.5 * cos(TAU * (ph + vec3(0.0, 0.33, 0.67)));
+  return mix(base, base * 0.35 + film * film * 0.9, 0.55);
+}
+
 // Soft filmic shoulder that keeps highlights from clipping to flat white.
 vec3 tonemap(vec3 c) {
   c = max(c, 0.0);
@@ -96,11 +234,29 @@ vec3 tonemap(vec3 c) {
 `;
 
 const FOOTER = `
+float calmMask(vec2 p) {
+  if (uCalm.z <= uCalm.x) return 0.0;
+  vec2 c = 0.5 * (uCalm.xy + uCalm.zw);
+  vec2 hs = 0.5 * (uCalm.zw - uCalm.xy);
+  vec2 q = abs(p - c) - hs;
+  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+  return 1.0 - smoothstep(-0.06, 0.24, d);
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
   vec3 col = scene(uv, p, uTime);
+  // Behind the widget column: calmer, darker metal, but never flat.
+  float calm = calmMask(p);
+  float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col = mix(col, mix(vec3(lum), col, 0.45) * 0.5, calm * 0.85);
   col = tonemap(col) * (1.0 - uDim);
+  // Ground: exactly the frame colour at the edges, slightly deeper inside.
+  vec2 edgeDist = min(uv, 1.0 - uv) * uRes / uRes.y;
+  float edge = 1.0 - smoothstep(0.0, 0.09, min(edgeDist.x, edgeDist.y));
+  vec3 ground = pow(uGround, vec3(2.2));
+  col += ground * mix(clamp(gShade, 0.0, 1.0), 1.0, edge);
   col = pow(col, vec3(1.0 / 2.2));
   float n = ign(gl_FragCoord.xy) + ign(gl_FragCoord.xy + vec2(37.0, 17.0)) - 1.0;
   col += n / 255.0;

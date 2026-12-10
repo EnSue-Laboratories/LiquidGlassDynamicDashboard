@@ -7,6 +7,7 @@ export default {
   name: "Pebble",
   stillTime: 7,
   anchor: "clock",
+  accent: [0.55, 0.42, 1.0],
   source: `
 float sdPebble(vec3 q, float t) {
   q.xz = rot(t * 0.42) * q.xz;
@@ -90,29 +91,21 @@ vec3 scene(vec2 uv, vec2 p, float t) {
       vec3 q = ro + rd * (hit > 0.0 ? hit : minT);
       vec3 n = pebbleNormal(q, t);
       vec3 v = -rd;
-      vec3 key = normalize(vec3(-0.55 + uPointer.x * 0.35 - (1.0 - uIntro) * 0.8, 0.75 + uPointer.y * 0.25, 0.55));
-      vec3 rim = normalize(vec3(0.8, -0.1, -0.45));
-      // Surface: matte clay that turns glossy in drifting patches.
+      // Bead-blasted titanium: a soft satin metal with a heat-tinted
+      // thin film that shifts from the accent hue at grazing angles.
       vec3 lq = q;
       lq.xz = rot(t * 0.42) * lq.xz;
-      float glaze = smoothstep(0.35, 0.75, fbm(lq.xy * 2.2 + lq.z * 1.3 + 3.0));
-      float speck = vnoise(lq.xy * 38.0 + lq.z * 21.0);
-      vec3 base = mix(vec3(0.20, 0.17, 0.33), vec3(0.36, 0.33, 0.52), 0.5 + 0.5 * n.y);
-      base *= 0.88 + 0.24 * speck;
-      float diff = max(dot(n, key), 0.0);
-      float wrap = max((dot(n, key) + 0.4) / 1.4, 0.0);
-      vec3 hv = normalize(key + v);
-      float rough = mix(14.0, 90.0, glaze);
-      float spec = pow(max(dot(n, hv), 0.0), rough) * mix(0.15, 0.9, glaze);
-      float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-      // Subtle thin-film shift on grazing angles: lilac to warm peach.
-      vec3 film = mix(vec3(0.55, 0.5, 0.95), vec3(0.95, 0.6, 0.5), 0.5 + 0.5 * sin(fres * 5.0 + t * 0.3));
-      vec3 obj = base * (0.14 + 1.05 * wrap * wrap) * (0.55 + 0.45 * diff);
-      obj += vec3(0.9, 0.88, 0.95) * spec * 0.55;
-      obj += film * fres * 0.10;
-      obj += vec3(0.35, 0.40, 0.55) * pow(max(dot(n, rim), 0.0), 3.0) * 0.18;
+      float grain = vnoise(lq.xy * 34.0 + lq.z * 19.0) * 0.5 + vnoise(lq.yz * 41.0) * 0.5;
+      float cosV = max(dot(n, v), 0.0);
+      vec3 base = vec3(0.50, 0.50, 0.52);
+      vec3 f0 = mix(base, uAccent, 0.38 + 0.25 * schlick(cosV) + 0.15 * fbm(lq.xy * 1.7 + 2.0));
+      float lean = 0.4 * sin(t * 0.2) + uPointer.x * 0.35 - (1.0 - uIntro) * 0.9;
+      vec3 obj = metal(n, v, f0, 0.55, vec3(0.0), 0.0, lean) * 1.8;
+      obj += metal(n, v, f0, 0.12, vec3(0.0), 0.0, lean) * 0.6;
+      obj += f0 * 0.02 * (0.5 + 0.5 * n.y);
+      obj *= 0.88 + 0.24 * grain;
       // Cheap occlusion toward the underside.
-      obj *= 0.65 + 0.35 * smoothstep(-0.9, 0.4, n.y);
+      obj *= 0.55 + 0.45 * smoothstep(-0.9, 0.4, n.y);
       obj *= 0.55 + 0.45 * uIntro;
       col = mix(col, obj, cover);
     }

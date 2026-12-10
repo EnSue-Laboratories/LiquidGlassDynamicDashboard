@@ -20,13 +20,14 @@ float blade(vec2 p, float len, float r0, float r1) {
 vec3 scene(vec2 uv, vec2 p, float t) {
   float aspect = uRes.x / uRes.y;
   float px = 1.0 / uRes.y;
-  vec2 pivot = vec2(-aspect * 0.5 * 0.42, -0.78);
-  vec3 col = vec3(0.0003, 0.00025, 0.0002);
+  // Rooted below the open area beside the clock.
+  vec2 pivot = vec2(uHero.x, -0.78);
+  vec3 col = vec3(0.0);
   col += vec3(0.002, 0.0012, 0.0006) * smoothstep(1.0, 0.0, length(p - vec2(0.1, 0.0)));
 
   vec3 gold = vec3(1.0, 0.62, 0.30);
-  vec2 lightDir = normalize(vec2(-0.15 + 0.35 * sin(t * 0.05), 0.9));
-  float breathe = sin(t * 0.09);
+  vec2 lightDir = normalize(vec2(-0.15 + 0.4 * sin(t * 0.2) + uPointer.x * 0.35, 0.9 + uPointer.y * 0.2));
+  float breathe = sin(t * 0.33) + (1.0 - uIntro) * 3.0;
 
   const int N = 7;
   // Back to front: the rightmost blade sits furthest back.
@@ -38,22 +39,25 @@ vec3 scene(vec2 uv, vec2 p, float t) {
     float d = blade(q, len, 0.015, 0.20 - fi * 0.006);
     float aa = max(fwidth(d), px);
 
-    // Shadow from this blade onto those behind.
-    col *= 1.0 - 0.75 * exp(-max(d, 0.0) / 0.04);
+    // Shadow from this blade onto those behind (and onto the ground).
+    float sh = 1.0 - 0.75 * exp(-max(d, 0.0) / 0.04);
+    col *= sh;
+    gShade *= mix(1.0, sh, 0.5);
 
     vec2 g = vec2(dFdx(d), dFdy(d));
     vec2 nrm = g / max(length(g), 1e-5);
     float facing = max(dot(nrm, lightDir), 0.0);
     float cover = smoothstep(aa, -aa, d);
     float depth = max(-d, 0.0);
-    vec3 body = vec3(0.0006, 0.00045, 0.0003);
+    vec3 body = vec3(0.0);
     body += gold * 0.035 * exp(-depth / 0.03) * facing * facing;
     body += gold * 0.0008 * smoothstep(0.0, 1.0, q.y / len);
     col = mix(col, body, cover);
+    gShade = mix(gShade, 0.55, cover);
 
     float lw = 0.9 * px + 0.6 * uPx;
     float rim = exp(-abs(d + lw) / lw);
-    float sweep = 0.7 + 0.3 * sin(q.y * 3.0 - t * 0.15 + fi * 0.7);
+    float sweep = 0.65 + 0.35 * sin(q.y * 3.0 - t * 0.6 + fi * 0.7);
     col += gold * rim * (0.25 + 9.0 * pow(facing, 2.5)) * sweep;
     col += gold * exp(-abs(d) / 0.006) * 0.05 * facing * sweep;
   }

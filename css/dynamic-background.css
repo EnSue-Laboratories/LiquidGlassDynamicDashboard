@@ -23,94 +23,79 @@ body[data-dynamic-bg] #ydd-dynamic-bg.is-visible {
 
 /* Static fallbacks: shown on first paint (theme-init sets the preload
    attribute before the body exists), while the first frame compiles, and
-   permanently if WebGL2 is unavailable or the context is lost. */
-html[data-dynamic-bg-preload="carbon"],
-body[data-dynamic-bg="carbon"],
-.ydd-dbg-thumb[data-preset="carbon"] {
+   permanently if WebGL2 is unavailable or the context is lost. Every scene
+   sits on the browser frame colour (--ydd-dbg-frame, Ego's #1e1e1e by
+   default) and only hints at its lit forms, so edges always match. */
+html[data-dynamic-bg-preload="pebble"],
+body[data-dynamic-bg="pebble"],
+.ydd-dbg-thumb[data-preset="pebble"] {
   --ydd-dbg-fallback:
-    radial-gradient(110% 70% at 22% 20%, #2c333c 0%, rgba(44, 51, 60, 0) 60%),
-    radial-gradient(90% 60% at 30% 95%, #262c33 0%, rgba(38, 44, 51, 0) 70%),
-    linear-gradient(170deg, #1d2229 0%, #0c0e11 48%, #181c21 66%, #0d0f12 100%);
-  --ydd-dbg-base: #14171b;
+    radial-gradient(5% 8% at 28% 27%, #4b4660 0%, rgba(75, 70, 96, 0) 100%);
 }
 
-html[data-dynamic-bg-preload="lumen"],
-body[data-dynamic-bg="lumen"],
-.ydd-dbg-thumb[data-preset="lumen"] {
+html[data-dynamic-bg-preload="terrace"],
+body[data-dynamic-bg="terrace"],
+.ydd-dbg-thumb[data-preset="terrace"] {
   --ydd-dbg-fallback:
-    radial-gradient(60% 55% at 70% 72%, #160c1d 0%, rgba(22, 12, 29, 0) 70%),
-    radial-gradient(55% 55% at 0% 0%, #170a1d 0%, rgba(23, 10, 29, 0) 70%),
-    linear-gradient(160deg, #0b060e 0%, #040306 60%, #060408 100%);
-  --ydd-dbg-base: #060408;
-}
-
-html[data-dynamic-bg-preload="eclipse"],
-body[data-dynamic-bg="eclipse"],
-.ydd-dbg-thumb[data-preset="eclipse"] {
-  --ydd-dbg-fallback:
-    radial-gradient(45% 60% at 52% 18%, #4a1605 0%, rgba(74, 22, 5, 0) 65%),
-    radial-gradient(70% 55% at 85% 105%, #0a2328 0%, rgba(10, 35, 40, 0) 70%),
-    linear-gradient(150deg, #0e0302 0%, #030202 55%, #020304 100%);
-  --ydd-dbg-base: #040202;
-}
-
-html[data-dynamic-bg-preload="satin"],
-body[data-dynamic-bg="satin"],
-.ydd-dbg-thumb[data-preset="satin"] {
-  --ydd-dbg-fallback:
-    radial-gradient(45% 40% at 62% 42%, #2c2e33 0%, rgba(44, 46, 51, 0) 70%),
-    radial-gradient(35% 28% at 32% 62%, #1a1b1f 0%, rgba(26, 27, 31, 0) 70%),
-    linear-gradient(170deg, #040405 0%, #0b0c0e 50%, #030304 100%);
-  --ydd-dbg-base: #050506;
-}
-
-html[data-dynamic-bg-preload="redline"],
-body[data-dynamic-bg="redline"],
-.ydd-dbg-thumb[data-preset="redline"] {
-  --ydd-dbg-fallback:
-    radial-gradient(40% 35% at 18% 28%, #121d29 0%, rgba(18, 29, 41, 0) 70%),
-    radial-gradient(110% 90% at 110% 120%, rgba(70, 0, 6, 0.45) 0%,
-      rgba(70, 0, 6, 0) 60%),
-    linear-gradient(160deg, #05070a 0%, #020203 60%, #030102 100%);
-  --ydd-dbg-base: #030304;
+    radial-gradient(30% 40% at 26% 48%, rgba(70, 76, 92, 0.55) 0%,
+      rgba(70, 76, 92, 0) 100%),
+    radial-gradient(45% 60% at 24% 50%, rgba(12, 13, 16, 0.5) 0%,
+      rgba(12, 13, 16, 0) 100%);
 }
 
 html[data-dynamic-bg-preload="bronze"],
 body[data-dynamic-bg="bronze"],
 .ydd-dbg-thumb[data-preset="bronze"] {
   --ydd-dbg-fallback:
-    radial-gradient(55% 65% at 40% 70%, #140e08 0%, rgba(20, 14, 8, 0) 70%),
-    linear-gradient(180deg, #040302 0%, #020202 100%);
-  --ydd-dbg-base: #030202;
+    radial-gradient(45% 60% at 25% 60%, rgba(120, 82, 40, 0.18) 0%,
+      rgba(120, 82, 40, 0) 70%);
 }
 
-html[data-dynamic-bg-preload="pebble"],
-body[data-dynamic-bg="pebble"],
-.ydd-dbg-thumb[data-preset="pebble"] {
+html[data-dynamic-bg-preload="trail"],
+body[data-dynamic-bg="trail"],
+.ydd-dbg-thumb[data-preset="trail"] {
   --ydd-dbg-fallback:
-    radial-gradient(40% 45% at 50% 60%, #262628 0%, rgba(38, 38, 40, 0) 75%),
-    linear-gradient(180deg, #212122 0%, #1b1b1c 100%);
-  --ydd-dbg-base: #1e1e1f;
+    radial-gradient(40% 18% at 22% 78%, rgba(255, 130, 40, 0.16) 0%,
+      rgba(255, 130, 40, 0) 100%);
 }
 
-html[data-dynamic-bg-preload="prism"],
-body[data-dynamic-bg="prism"],
-.ydd-dbg-thumb[data-preset="prism"] {
+html[data-dynamic-bg-preload="seam"],
+body[data-dynamic-bg="seam"],
+.ydd-dbg-thumb[data-preset="seam"] {
   --ydd-dbg-fallback:
-    radial-gradient(40% 50% at 52% 85%, #1a0c14 0%, rgba(26, 12, 20, 0) 70%),
-    linear-gradient(180deg, #060607 0%, #030304 100%);
-  --ydd-dbg-base: #040405;
+    radial-gradient(28% 16% at 14% 70%, rgba(30, 200, 255, 0.18) 0%,
+      rgba(30, 200, 255, 0) 100%),
+    radial-gradient(28% 16% at 36% 68%, rgba(255, 80, 120, 0.16) 0%,
+      rgba(255, 80, 120, 0) 100%);
+}
+
+html[data-dynamic-bg-preload="ribbon"],
+body[data-dynamic-bg="ribbon"],
+.ydd-dbg-thumb[data-preset="ribbon"] {
+  --ydd-dbg-fallback:
+    radial-gradient(35% 45% at 18% 40%, rgba(220, 20, 70, 0.32) 0%,
+      rgba(220, 20, 70, 0) 100%),
+    radial-gradient(30% 40% at 30% 62%, rgba(255, 120, 30, 0.22) 0%,
+      rgba(255, 120, 30, 0) 100%);
+}
+
+html[data-dynamic-bg-preload="halo"],
+body[data-dynamic-bg="halo"],
+.ydd-dbg-thumb[data-preset="halo"] {
+  --ydd-dbg-fallback:
+    radial-gradient(closest-side at 28% 50%, rgba(0, 0, 0, 0) 78%,
+      rgba(60, 110, 255, 0.28) 88%, rgba(0, 0, 0, 0) 100%);
 }
 
 html[data-dynamic-bg-preload] body,
 body[data-dynamic-bg] {
-  background-color: var(--ydd-dbg-base, #111111);
+  background-color: var(--ydd-dbg-frame, #1e1e1e);
   background-image: var(--ydd-dbg-fallback);
   background-size: cover;
 }
 
 html[data-dynamic-bg-preload] {
-  background-color: var(--ydd-dbg-base, #111111);
+  background-color: var(--ydd-dbg-frame, #1e1e1e);
 }
 
 /* The canvas owns the background: other background layers stay hidden. */
@@ -162,7 +147,7 @@ html.disable-animations #ydd-dynamic-bg {
 }
 
 .ydd-dbg-thumb[data-preset] {
-  background-color: var(--ydd-dbg-base, #111111);
+  background-color: var(--ydd-dbg-frame, #1e1e1e);
   background-image: var(--ydd-dbg-fallback);
 }
 

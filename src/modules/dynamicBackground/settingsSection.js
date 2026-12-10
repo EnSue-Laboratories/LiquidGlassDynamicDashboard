@@ -125,7 +125,7 @@ export function buildDynamicBackgroundSection(modal) {
   const io = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     io.disconnect();
-    renderThumbnails(setThumb, window.__yddDynamicBackground?.anchor);
+    renderThumbnails(setThumb, window.__yddDynamicBackground?.layout);
   });
   io.observe(grid);
 
