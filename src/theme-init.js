@@ -398,6 +398,31 @@ try {
     document.head.appendChild(preloader);
   }
 
+  // Background brightness (one setting for the dynamic background and a
+  // shown wallpaper). Older builds stored a "Dim" percentage: carry it over.
+  var legacyDim = localStorage.getItem("dynamicBgDim");
+  if (legacyDim !== null) {
+    if (localStorage.getItem("backgroundBrightness") === null) {
+      var legacyLevel = -Math.round(readStoredNumber(legacyDim, 0));
+      if (legacyLevel >= -60 && legacyLevel <= 0) {
+        localStorage.setItem("backgroundBrightness", String(legacyLevel));
+      }
+    }
+    localStorage.removeItem("dynamicBgDim");
+    localStorage.removeItem("ydd_state_version:dynamicBgDim");
+  }
+  var bgLevel = Math.round(
+    readStoredNumber(localStorage.getItem("backgroundBrightness"), 0),
+  );
+  if (!(bgLevel >= -60 && bgLevel <= 100)) bgLevel = 0;
+  if (bgLevel !== 0 && (imgUrl || hasIdbBg)) {
+    // Same mapping as wallpaperBrightness() in dynamicBackground/index.js.
+    document.documentElement.style.setProperty(
+      "--bg-brightness",
+      String(bgLevel < 0 ? 1 + bgLevel / 100 : 1 + bgLevel / 200),
+    );
+  }
+
   // Dynamic background preload: paint the preset's static fallback on first
   // paint so the canvas can cross-fade in without a flash of the old theme.
   var DYNAMIC_BG_IDS = [
@@ -438,6 +463,25 @@ try {
     );
     document.documentElement.style.backgroundColor =
       dynamicBgPreset === "pebble" ? dynamicBgFrame : "#0b0b0b";
+    // Same mapping as backgroundShade() in dynamicBackground/index.js.
+    if (bgLevel < 0) {
+      document.documentElement.style.setProperty(
+        "--ydd-dbg-shade",
+        "rgba(0, 0, 0, " + (-bgLevel / 100) + ")",
+      );
+    } else if (bgLevel > 0) {
+      var frameRgb = [1, 3, 5].map(function (i) {
+        return Math.min(
+          255,
+          Math.round(parseInt(dynamicBgFrame.slice(i, i + 2), 16) * 1.5),
+        );
+      });
+      document.documentElement.style.setProperty(
+        "--ydd-dbg-shade",
+        "rgba(" + frameRgb.join(", ") + ", " + Math.min(0.85, (bgLevel / 100) * 0.85) +
+          ")",
+      );
+    }
   }
 
   // IndexedDB background preload

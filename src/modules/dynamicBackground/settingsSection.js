@@ -1,7 +1,7 @@
 import { state } from "../../state.js";
 import {
   DYNAMIC_BG_ACCENTS,
-  DYNAMIC_BG_DIMS,
+  BACKGROUND_BRIGHTNESS_RANGE,
   DYNAMIC_BG_EDGES,
   DYNAMIC_BG_FRAMES,
 } from "../../config.js";
@@ -142,11 +142,6 @@ export function buildDynamicBackgroundSection(modal) {
   });
   const speed = modal._dropdown("fs-dbg-speed", SPEED_OPTIONS);
   speed.addEventListener("change", () => state.set("dynamicBgSpeed", speed.value));
-  const dim = modal._dropdown(
-    "fs-dbg-dim",
-    DYNAMIC_BG_DIMS.map((value) => [String(value), value ? `${value}%` : "Off"]),
-  );
-  dim.addEventListener("change", () => state.set("dynamicBgDim", Number(dim.value)));
   const accent = modal._dropdown(
     "fs-dbg-accent",
     Object.keys(DYNAMIC_BG_ACCENTS).map((id) => [id, ACCENT_LABELS[id] || id]),
@@ -174,7 +169,6 @@ export function buildDynamicBackgroundSection(modal) {
     motion.wrapper,
   );
   const speedRow = modal._row("Speed", "How fast the scene flows.", speed);
-  const dimRow = modal._row("Dim", "Darken the scene behind your widgets.", dim);
   const accentRow = modal._row(
     "Accent",
     "Recolour the scene's light, or keep its own colours.",
@@ -198,7 +192,6 @@ export function buildDynamicBackgroundSection(modal) {
     motionRow,
     speedRow,
     accentRow,
-    dimRow,
     frameRow,
     edgeRow,
     qualityRow,
@@ -211,17 +204,16 @@ export function buildDynamicBackgroundSection(modal) {
     });
     motion.input.checked = state.get("dynamicBgMotion") !== false;
     speed.value = state.get("dynamicBgSpeed") || "normal";
-    dim.value = String(state.get("dynamicBgDim") || 0);
     quality.value = state.get("dynamicBgQuality") || "balanced";
     accent.value = state.get("dynamicBgAccent") || "auto";
     frame.value = state.get("dynamicBgFrame") || "#1e1e1e";
     edge.value = String(state.get("dynamicBgEdge") ?? 100);
     const off = !selected;
-    const rows = [motionRow, speedRow, accentRow, dimRow, frameRow, edgeRow, qualityRow];
+    const rows = [motionRow, speedRow, accentRow, frameRow, edgeRow, qualityRow];
     rows.forEach((row) => {
       row.classList.toggle("disabled", off);
     });
-    [motion.input, speed, accent, dim, frame, edge, quality].forEach((control) => {
+    [motion.input, speed, accent, frame, edge, quality].forEach((control) => {
       control.disabled = off;
     });
     const text = statusText(window.__yddDynamicBackground);
@@ -238,6 +230,79 @@ export function buildDynamicBackgroundSection(modal) {
   window.addEventListener("ydd:dynamic-bg-change", sync);
   sync();
   return section;
+}
+
+// "Background brightness": one continuous slider for the dynamic background
+// and a shown wallpaper. Dragging previews live; the value is saved on
+// release (or after a short pause while using the keyboard).
+export function buildBrightnessRow(modal) {
+  const { min, max } = BACKGROUND_BRIGHTNESS_RANGE;
+  const wrap = modal._el("div", { className: "ydd-range-control" });
+  const input = modal._el("input", {
+    type: "range",
+    id: "fs-bg-brightness",
+    className: "ydd-range",
+    min: String(min),
+    max: String(max),
+    step: "1",
+    list: "fs-bg-brightness-ticks",
+    "aria-valuetext": "Default",
+  });
+  const ticks = modal._el("datalist", { id: "fs-bg-brightness-ticks" }, [
+    modal._el("option", { value: "0", label: "Default" }),
+  ]);
+  const readout = modal._el("output", {
+    className: "ydd-range-value",
+    for: "fs-bg-brightness",
+  });
+  wrap.append(input, ticks, readout);
+
+  const label = (v) => (v === 0 ? "Default" : v > 0 ? `+${v}` : `−${-v}`);
+  const show = (v) => {
+    readout.textContent = label(v);
+    input.setAttribute("aria-valuetext", label(v));
+    // Mark the default position on the track.
+    input.style.setProperty("--ydd-range-zero", `${((0 - min) / (max - min)) * 100}%`);
+  };
+  let saveTimer = 0;
+  const commit = () => {
+    window.clearTimeout(saveTimer);
+    saveTimer = 0;
+    const v = Number(input.value);
+    if (!state.set("backgroundBrightness", v)) {
+      input.value = String(state.get("backgroundBrightness") || 0);
+    }
+    window.__yddDynamicBackground?.previewBrightness?.(null);
+  };
+  input.addEventListener("input", () => {
+    const v = Number(input.value);
+    show(v);
+    window.__yddDynamicBackground?.previewBrightness?.(v);
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(commit, 400);
+  });
+  input.addEventListener("change", commit);
+  // Double-click returns to the designed look.
+  input.addEventListener("dblclick", () => {
+    input.value = "0";
+    show(0);
+    commit();
+  });
+  const sync = () => {
+    if (saveTimer) return;
+    const v = Number(state.get("backgroundBrightness")) || 0;
+    input.value = String(v);
+    show(v);
+  };
+  state.subscribe((key) => {
+    if (key === "backgroundBrightness") sync();
+  });
+  sync();
+  return modal._row(
+    "Background Brightness",
+    "Darken or lift the background (dynamic or wallpaper). Double-click to reset.",
+    wrap,
+  );
 }
 
 // Mini settings: a single "Dynamic BG" select in the Appearance tab.

@@ -92,7 +92,12 @@ body[data-dynamic-bg="halo"],
 html[data-dynamic-bg-preload] body,
 body[data-dynamic-bg] {
   background-color: var(--ydd-dbg-base, #0b0b0b);
-  background-image: var(--ydd-dbg-fallback);
+  /* --ydd-dbg-shade mirrors the Background brightness setting so the
+     fallback and first paint match the canvas at any level. */
+  background-image:
+    linear-gradient(var(--ydd-dbg-shade, transparent),
+      var(--ydd-dbg-shade, transparent)),
+    var(--ydd-dbg-fallback);
   background-size: cover;
   box-shadow: inset 0 0 48px 6px var(--ydd-dbg-frame, #1e1e1e);
 }
@@ -213,4 +218,82 @@ html.disable-animations #ydd-dynamic-bg {
 
 .ydd-dbg-note[hidden] {
   display: none;
+}
+
+/* Settings: background brightness slider */
+.ydd-range-control {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ydd-range {
+  --ydd-range-zero: 37.5%;
+  width: 150px;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.ydd-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent calc(var(--ydd-range-zero) - 1px),
+      var(--text-secondary) calc(var(--ydd-range-zero) - 1px)
+      calc(var(--ydd-range-zero) + 1px), transparent
+      calc(var(--ydd-range-zero) + 1px)),
+    linear-gradient(90deg, #050505, var(--bg-interactive, #363636) 40%,
+      #8a8a8a);
+}
+
+.ydd-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #050505, var(--bg-interactive, #363636)
+    40%, #8a8a8a);
+}
+
+.ydd-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--text-primary);
+  -webkit-appearance: none;
+}
+
+.ydd-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--text-primary);
+}
+
+.ydd-range:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.ydd-range-value {
+  min-width: 3.6em;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Graphite and dynamic backgrounds keep app and shortcut icons in full
+   colour (the dark palette's greyscale treatment is for the classic Dark
+   theme only). */
+body[data-theme-id="graphite"],
+body[data-dynamic-bg] {
+  --icon-filter: grayscale(0%) !important;
+  --icon-opacity: 1 !important;
 }

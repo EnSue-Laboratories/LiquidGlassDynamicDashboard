@@ -4,7 +4,8 @@ export const CONFIG = {
     clockFormat: "12",
     clockType: "digital",
     tempUnit: "metric",
-    widgetControl: "all",
+    // Fork default: search and quote, weather hidden until switched on.
+    widgetControl: "search-quote",
     showTodo: true,
     showApps: true,
     shortcutsPosition: "bottom",
@@ -122,7 +123,9 @@ export const CONFIG = {
     dynamicBgPreset: "terrace",
     dynamicBgMotion: true,
     dynamicBgSpeed: "normal",
-    dynamicBgDim: 0,
+    // Background brightness, -60..100 (0 = as designed). Applies to the
+    // dynamic background and to a shown wallpaper, never to content.
+    backgroundBrightness: 0,
     dynamicBgQuality: "balanced",
     dynamicBgAccent: "auto",
     dynamicBgFrame: "#1e1e1e",
@@ -163,7 +166,7 @@ export const DYNAMIC_BG_SPEEDS = Object.freeze({
   normal: 1,
   lively: 1.6,
 });
-export const DYNAMIC_BG_DIMS = Object.freeze([0, 15, 30, 45]);
+export const BACKGROUND_BRIGHTNESS_RANGE = Object.freeze({ min: -60, max: 100 });
 // Accent colours (linear RGB). "auto" keeps each scene's own palette.
 export const DYNAMIC_BG_ACCENTS = Object.freeze({
   auto: null,

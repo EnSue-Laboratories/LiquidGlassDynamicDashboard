@@ -2835,6 +2835,10 @@ export class SettingsManager {
 
     if (state.get("grayscaleActive") !== shouldUseGrayscale) {
       state.set("grayscaleActive", shouldUseGrayscale);
+      // syncThemeIdentity() already wrote the icon variables from the old
+      // value (on a fresh install the state listener is not attached yet),
+      // so refresh them now; otherwise the first load differs from reloads.
+      if (themeId) this.syncThemeIdentity(themeId);
     }
   }
 

@@ -1,6 +1,6 @@
 import {
+  BACKGROUND_BRIGHTNESS_RANGE,
   DYNAMIC_BG_ACCENTS,
-  DYNAMIC_BG_DIMS,
   DYNAMIC_BG_EDGES,
   DYNAMIC_BG_FRAMES,
   DYNAMIC_BG_QUALITIES,
@@ -40,10 +40,11 @@ export function normalizeDynamicBackgroundSetting(key, value) {
     if (Object.hasOwn(DYNAMIC_BG_SPEEDS, value)) return value;
     throw new TypeError("Invalid dynamic background speed");
   }
-  if (key === "dynamicBgDim") {
-    const dim = Number(value);
-    if (DYNAMIC_BG_DIMS.includes(dim)) return dim;
-    throw new TypeError("Invalid dynamic background dim");
+  if (key === "backgroundBrightness") {
+    const level = Number(value);
+    const { min, max } = BACKGROUND_BRIGHTNESS_RANGE;
+    if (Number.isInteger(level) && level >= min && level <= max) return level;
+    throw new TypeError("Invalid background brightness");
   }
   if (key === "dynamicBgEdge") {
     const edge = Number(value);
@@ -69,7 +70,7 @@ export const DYNAMIC_BG_SETTING_KEYS = Object.freeze([
   "dynamicBgPreset",
   "dynamicBgMotion",
   "dynamicBgSpeed",
-  "dynamicBgDim",
+  "backgroundBrightness",
   "dynamicBgQuality",
   "dynamicBgAccent",
   "dynamicBgFrame",

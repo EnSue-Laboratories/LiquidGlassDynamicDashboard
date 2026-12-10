@@ -52,7 +52,7 @@ precision highp float;
 
 uniform vec2 uRes;
 uniform float uTime;
-uniform float uDim;
+uniform float uBrightness;
 uniform float uPx;
 uniform float uIntro;
 uniform vec2 uPointer;
@@ -249,8 +249,13 @@ void main() {
   float calm = calmMask(p);
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(col, mix(vec3(lum), col, 0.45) * 0.5, calm * 0.85);
-  col = tonemap(col) * (1.0 - uDim);
+  // Background brightness: below 0 darkens the scene; above 0 raises its
+  // floor toward (and past) the frame grey, screen-style, so darks lift
+  // while highlights keep their range instead of greying over.
+  col = tonemap(col) * (1.0 + min(uBrightness, 0.0));
   col = pow(col, vec3(1.0 / 2.2));
+  vec3 floorC = uGround * max(uBrightness, 0.0) * 1.5;
+  col = floorC + col * (1.0 - floorC);
   // Edge ease: only darks are lifted, only near the border, in display
   // space so the falloff is perceptually even; lit features keep their light.
   vec2 edgeDist = min(uv, 1.0 - uv) * uRes / uRes.y;

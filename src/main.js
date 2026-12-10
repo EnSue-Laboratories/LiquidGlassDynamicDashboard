@@ -29,8 +29,12 @@ function initializeGlowDefault() {
 
   try {
     const hasSavedGlowPreference = localStorage.getItem("glowEffect") !== null;
+    // theme-init.js writes dynamicBgPreset before this runs, even on a fresh
+    // install, so it is not evidence of an existing install.
     const hasExistingYddData = Object.keys(localStorage).some(
-      (key) => key === "ydd_daily_greeting" || isYddStorageKey(key),
+      (key) =>
+        key !== "dynamicBgPreset" &&
+        (key === "ydd_daily_greeting" || isYddStorageKey(key)),
     );
 
     if (!hasSavedGlowPreference && hasExistingYddData) {

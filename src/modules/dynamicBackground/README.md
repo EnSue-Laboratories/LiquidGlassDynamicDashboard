@@ -61,7 +61,19 @@ about once a second while live, and eases the results into uniforms:
 Other shared inputs: `uTime` (wall clock, so every tab shows the same phase),
 `uIntro` (1.6 s entrance), `uPointer` (critically damped pointer offset,
 zero when motion is off), `uAccent`, `uGround` + `uEdge` (browser frame colour
-and how strongly the viewport edges ease into it), `uDim`, `uPx`.
+and how strongly the viewport edges ease into it), `uBrightness` (the
+Background Brightness slider: below 0 darkens, above 0 raises the floor
+toward and past the frame colour, screen-style), `uPx`.
+
+## Background brightness
+
+One setting, `backgroundBrightness` (-60..100, 0 = as designed), slider in
+Full settings > Appearance > Background. It changes only the background:
+the shader (`uBrightness`), the CSS fallback / first paint
+(`--ydd-dbg-shade`, also set by `theme-init.js`), and a shown wallpaper via
+`--bg-brightness` on `#bg-blur-overlay`'s backdrop filter, which sits behind
+all content. Widgets, icons and text are untouched (translucent glass cards
+naturally show the brighter or darker background through them).
 
 ## Ownership rules
 

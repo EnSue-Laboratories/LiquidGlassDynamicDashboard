@@ -67,7 +67,7 @@ export class ShaderRenderer {
         prog,
         uRes: gl.getUniformLocation(prog, "uRes"),
         uTime: gl.getUniformLocation(prog, "uTime"),
-        uDim: gl.getUniformLocation(prog, "uDim"),
+        uBrightness: gl.getUniformLocation(prog, "uBrightness"),
         uPx: gl.getUniformLocation(prog, "uPx"),
         uIntro: gl.getUniformLocation(prog, "uIntro"),
         uPointer: gl.getUniformLocation(prog, "uPointer"),
@@ -104,7 +104,7 @@ export class ShaderRenderer {
     preset,
     {
       time = 0,
-      dim = 0,
+      brightness = 0,
       cssHeight = 0,
       intro = 1,
       pointerX = 0,
@@ -128,7 +128,7 @@ export class ShaderRenderer {
     gl.useProgram(entry.prog);
     gl.uniform2f(entry.uRes, width, height);
     gl.uniform1f(entry.uTime, time);
-    gl.uniform1f(entry.uDim, dim);
+    gl.uniform1f(entry.uBrightness, brightness);
     gl.uniform1f(entry.uPx, 1 / Math.max(1, cssHeight || height));
     gl.uniform1f(entry.uIntro, intro);
     gl.uniform2f(entry.uPointer, pointerX, pointerY);

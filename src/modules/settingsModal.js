@@ -31,7 +31,10 @@ import {
   syncSuggestionModeSelect,
   validateCustomSuggestionRelay,
 } from "./suggestions.js";
-import { buildDynamicBackgroundSection } from "./dynamicBackground/settingsSection.js";
+import {
+  buildBrightnessRow,
+  buildDynamicBackgroundSection,
+} from "./dynamicBackground/settingsSection.js";
 
 // Modal configuration
 const KEY_LABELS = Object.freeze({
@@ -1080,6 +1083,7 @@ export class FullSettingsModal {
         this._row("Custom BG", "Upload an image.", bgControls),
         this._row(randomBgLabel, "Fetch image from Lorem Picsum.", rndControls),
         blurRow,
+        buildBrightnessRow(this),
       ]),
     );
     pane.appendChild(buildDynamicBackgroundSection(this));

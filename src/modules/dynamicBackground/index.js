@@ -23,7 +23,7 @@ const SETTING_KEYS = new Set([
   "dynamicBgPreset",
   "dynamicBgMotion",
   "dynamicBgSpeed",
-  "dynamicBgDim",
+  "backgroundBrightness",
   "dynamicBgQuality",
   "dynamicBgAccent",
   "dynamicBgFrame",
@@ -37,6 +37,22 @@ const FADE_MS = 450;
 // Pointer response: critically damped spring and a short rest timeout.
 const POINTER_STIFFNESS = 7;
 const POINTER_REST_MS = 1400;
+
+// CSS-side equivalents of the shader's brightness, kept in sync with the
+// copy in src/theme-init.js (which runs before modules load).
+export function wallpaperBrightness(level) {
+  return Number((level < 0 ? 1 + level / 100 : 1 + level / 200).toFixed(3));
+}
+
+export function backgroundShade(level, frameHex) {
+  if (!level) return "transparent";
+  if (level < 0) return `rgba(0, 0, 0, ${(-level / 100).toFixed(3)})`;
+  const lift = level / 100;
+  const [r, g, b] = [1, 3, 5].map((i) =>
+    Math.min(255, Math.round(parseInt(frameHex.slice(i, i + 2), 16) * 1.5))
+  );
+  return `rgba(${r}, ${g}, ${b}, ${Math.min(0.85, lift * 0.85).toFixed(3)})`;
+}
 
 function easeOutCubic(x) {
   const t = Math.min(Math.max(x, 0), 1);
@@ -58,6 +74,7 @@ export class DynamicBackground {
     this.cssWidth = 0;
     this.cssHeight = 0;
     this.pointer = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, movedAt: 0 };
+    this.brightnessPreview = null;
     this.layout = null;
     this.layoutTarget = null;
     this.layoutCheckedAt = 0;
@@ -125,6 +142,10 @@ export class DynamicBackground {
     });
 
     state.subscribe((key, value) => {
+      if (key === "backgroundBrightness" || key === "dynamicBgFrame") {
+        this.brightnessPreview = null;
+        this.applyBrightnessVars();
+      }
       if (SETTING_KEYS.has(key)) {
         if (key === "dynamicBgSpeed" || key === "dynamicBgQuality") {
           this.lastFrameAt = 0;
@@ -137,6 +158,7 @@ export class DynamicBackground {
     });
 
     window.__yddDynamicBackground = this;
+    this.applyBrightnessVars();
     bindMiniDynamicBackgroundSelect();
     this.sync();
     // Web fonts can move the clock after the first frame; re-measure.
@@ -211,6 +233,7 @@ export class DynamicBackground {
   }
 
   handleOwnershipChange() {
+    this.applyBrightnessVars();
     const body = document.body;
     // A wallpaper or gradient replaces the dynamic background outright.
     if (
@@ -386,7 +409,7 @@ export class DynamicBackground {
     return {
       time,
       intro,
-      dim: (Number(state.get("dynamicBgDim")) || 0) / 100,
+      brightness: this.getBrightness() / 100,
       cssHeight: this.cssHeight,
       pointerX: this.pointer.x,
       pointerY: this.pointer.y,
@@ -512,6 +535,35 @@ export class DynamicBackground {
         cur[i] += (target[i] - cur[i]) * k;
       }
     });
+  }
+
+  // Live preview while the slider is dragged; persisted on release.
+  getBrightness() {
+    if (this.brightnessPreview !== null) return this.brightnessPreview;
+    return Number(state.get("backgroundBrightness")) || 0;
+  }
+
+  previewBrightness(value) {
+    this.brightnessPreview = value === null ? null : Number(value) || 0;
+    this.applyBrightnessVars();
+    if (this.activePreset && this.renderMode === "webgl" && this.motion !== "live") {
+      this.renderStill();
+    }
+  }
+
+  // The same level drives the CSS fallback shade and a shown wallpaper's
+  // brightness (via #bg-blur-overlay's backdrop filter, which sits behind
+  // all content). Nothing here touches widgets, icons or text.
+  applyBrightnessVars() {
+    const root = document.documentElement;
+    const level = this.getBrightness();
+    const shade = backgroundShade(level, state.get("dynamicBgFrame") || "#1e1e1e");
+    root.style.setProperty("--ydd-dbg-shade", shade);
+    if (level !== 0 && document.body.classList.contains("has-custom-bg")) {
+      root.style.setProperty("--bg-brightness", String(wallpaperBrightness(level)));
+    } else {
+      root.style.removeProperty("--bg-brightness");
+    }
   }
 
   getGround() {
