@@ -1,6 +1,7 @@
 import {
   DYNAMIC_BG_ACCENTS,
   DYNAMIC_BG_DIMS,
+  DYNAMIC_BG_EDGES,
   DYNAMIC_BG_FRAMES,
   DYNAMIC_BG_QUALITIES,
   DYNAMIC_BG_SPEEDS,
@@ -44,6 +45,11 @@ export function normalizeDynamicBackgroundSetting(key, value) {
     if (DYNAMIC_BG_DIMS.includes(dim)) return dim;
     throw new TypeError("Invalid dynamic background dim");
   }
+  if (key === "dynamicBgEdge") {
+    const edge = Number(value);
+    if (DYNAMIC_BG_EDGES.includes(edge)) return edge;
+    throw new TypeError("Invalid dynamic background edge blend");
+  }
   if (key === "dynamicBgFrame") {
     if (DYNAMIC_BG_FRAMES.includes(value)) return value;
     throw new TypeError("Invalid dynamic background frame colour");
@@ -67,6 +73,7 @@ export const DYNAMIC_BG_SETTING_KEYS = Object.freeze([
   "dynamicBgQuality",
   "dynamicBgAccent",
   "dynamicBgFrame",
+  "dynamicBgEdge",
 ]);
 
 // Theme value validation

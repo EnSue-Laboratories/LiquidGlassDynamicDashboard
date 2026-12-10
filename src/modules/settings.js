@@ -1171,6 +1171,7 @@ export class SettingsManager {
       uploadBg: document.getElementById("upload-bg-button"),
       bgInput: document.getElementById("bg-file-input"),
       removeBg: document.getElementById("remove-bg-button"),
+      showSavedBg: document.getElementById("show-saved-bg-button"),
       randomBgFreeze: document.getElementById("random-bg-freeze-btn"),
       randomBgRnd: document.getElementById("random-bg-rnd-btn"),
       randomBgSchedule: document.getElementById("random-bg-schedule-select"),
@@ -1440,8 +1441,14 @@ export class SettingsManager {
     const randomBgMode = state.get("randomBgMode");
     const randomBgTime = state.get("randomBgTime");
     let backgroundReady = Promise.resolve();
+    const wallpaperHidden = this.isWallpaperHidden();
 
-    if (randomBgMode === "random") {
+    if (wallpaperHidden) {
+      // Kept in storage but not shown (a dynamic background is active).
+      document.body.classList.remove("has-custom-bg");
+      this.els.removeBg?.classList.remove("hidden");
+      this.els.showSavedBg?.classList.remove("hidden");
+    } else if (randomBgMode === "random") {
       document.body.classList.add("has-custom-bg");
       backgroundReady = this.initializeRandomBackground();
     } else if (randomBgMode === "freeze") {
@@ -1479,7 +1486,7 @@ export class SettingsManager {
     const storedBackgroundReady = secondStorage
       .getImage()
       .then((blob) => {
-        if (blob) {
+        if (blob && !this.isWallpaperHidden()) {
           document.body.classList.add("has-custom-bg");
           this.resetGrayscaleForCurrentContext();
           if (this.els.removeBg) this.els.removeBg.classList.remove("hidden");
@@ -2320,19 +2327,85 @@ export class SettingsManager {
 
   // Background state
   hasCustomBackground() {
+    if (this.isWallpaperHidden()) return false;
+    return this.hasStoredWallpaper() ||
+      document.body.classList.contains("has-custom-bg");
+  }
+
+  // A wallpaper saved in the dashboard (upload in IndexedDB, or a Picsum
+  // URL / random mode), whether or not it is currently shown.
+  hasStoredWallpaper() {
     return (
-      document.body.classList.contains("has-custom-bg") ||
       !!state.get("backgroundImage") ||
+      !!state.get("savedBgUrl") ||
       !!state.get("randomBgMode") ||
       localStorage.getItem("has_idb_bg") === "true"
     );
+  }
+
+  isWallpaperHidden() {
+    return state.get("wallpaperHidden") === true && this.hasStoredWallpaper();
+  }
+
+  // Stop showing the saved wallpaper without deleting it (used when a
+  // dynamic background takes over). Nothing is removed from storage.
+  hideWallpaper() {
+    if (!this.hasStoredWallpaper()) return true;
+    if (!state.set("wallpaperHidden", true)) return false;
+    ++this._backgroundOperationId;
+    if (this._randomBgScheduleTimer) {
+      window.clearTimeout(this._randomBgScheduleTimer);
+      this._randomBgScheduleTimer = null;
+    }
+    this._releaseActiveBackgroundObjectUrl();
+    this._removePreloadedBackgroundStyles();
+    document.documentElement.classList.remove("ydd-custom-bg-pending");
+    document.body.classList.remove("has-custom-bg");
+    document.body.style.removeProperty("background-image");
+    document.body.style.removeProperty("background-size");
+    document.body.style.removeProperty("background-position");
+    this.resetGrayscaleForCurrentContext();
+    this._syncBackgroundControls();
+    this.updateDarkModeControlState();
+    return true;
+  }
+
+  // Bring a hidden saved wallpaper back without uploading it again.
+  async showSavedWallpaper() {
+    if (!this.hasStoredWallpaper()) return false;
+    state.set("dynamicBgPreset", "");
+    state.set("wallpaperHidden", false);
+    const operationId = ++this._backgroundOperationId;
+    try {
+      if (state.get("randomBgMode") === "random") {
+        document.body.classList.add("has-custom-bg");
+        await this.initializeRandomBackground();
+      } else if (state.get("savedBgUrl") || state.get("backgroundImage")) {
+        this._applyBackgroundUrl(
+          state.get("savedBgUrl") || state.get("backgroundImage"),
+        );
+      } else {
+        const blob = await secondStorage.getImage();
+        if (operationId !== this._backgroundOperationId || !blob) return false;
+        const objectUrl = URL.createObjectURL(blob);
+        this._releaseActiveBackgroundObjectUrl();
+        this._activeBackgroundObjectUrl = objectUrl;
+        this._applyBackgroundUrl(objectUrl);
+      }
+    } catch (error) {
+      console.error("Could not show the saved wallpaper:", error);
+      return false;
+    }
+    this._syncBackgroundControls();
+    this.updateDarkModeControlState();
+    return true;
   }
 
   // Theme application
   async applySelectedTheme(theme, isGradient = false) {
     if (this.hasCustomBackground()) {
       const decision = await showCustomModal(
-        "Applying this theme will permanently delete your custom background. Continue?",
+        "Applying this theme removes the wallpaper saved in the dashboard. The original image on your computer is not affected. Continue?",
         true,
         true,
         [
@@ -3203,6 +3276,11 @@ export class SettingsManager {
         await this.removeCustomBg();
       });
     }
+    if (this.els.showSavedBg) {
+      this.els.showSavedBg.addEventListener("click", async () => {
+        await this.showSavedWallpaper();
+      });
+    }
     if (this.els.shortcutForm) {
       this.els.shortcutForm.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -3259,9 +3337,14 @@ export class SettingsManager {
   }
 
   _syncBackgroundControls() {
-    const hasBackground = document.body.classList.contains("has-custom-bg");
+    const hidden = this.isWallpaperHidden();
+    const hasBackground = document.body.classList.contains("has-custom-bg") ||
+      hidden;
     if (this.els.removeBg) {
       this.els.removeBg.classList.toggle("hidden", !hasBackground);
+    }
+    if (this.els.showSavedBg) {
+      this.els.showSavedBg.classList.toggle("hidden", !hidden);
     }
     this.updateRandomBgButtons();
     this.updateAutoThemeGlowState();
@@ -3498,6 +3581,7 @@ export class SettingsManager {
       this._randomBgScheduleTimer = null;
     }
     if (state.get("randomBgMode") !== "random") return;
+    if (this.isWallpaperHidden()) return;
 
     const schedule = this.getRandomBackgroundSchedule();
     if (schedule === "refresh") return;
@@ -4029,6 +4113,7 @@ export class SettingsManager {
 
       localStorage.setItem("has_idb_bg", "true");
       localStorage.removeItem("lowResBg");
+      state.set("wallpaperHidden", false);
       state.set("randomBgMode", null);
       state.set("randomBgTime", null);
       state.set("savedBgUrl", null);
@@ -4062,6 +4147,7 @@ export class SettingsManager {
       state.set("savedBgUrl", null);
       state.set("randomBgMode", null);
       state.set("randomBgTime", null);
+      state.set("wallpaperHidden", false);
       localStorage.removeItem("has_idb_bg");
       localStorage.removeItem("lowResBg");
       document.documentElement.classList.remove("ydd-custom-bg-pending");
@@ -4589,6 +4675,11 @@ export class SettingsManager {
     triggerButton = null,
     options = {},
   ) {
+    if (origin !== "startup") {
+      state.set("wallpaperHidden", false);
+    } else if (this.isWallpaperHidden()) {
+      return false;
+    }
     const operationId = ++this._backgroundOperationId;
     const fullSettingsButton = triggerButton ||
       window.__fullSettingsModalInstance?.els?.fsRndBtn;

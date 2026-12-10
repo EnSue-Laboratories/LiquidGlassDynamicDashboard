@@ -72,7 +72,6 @@ vec3 scene(vec2 uv, vec2 p, float t) {
   // The stack fades out toward the widgets and the edges.
   float reach = smoothstep(0.05, 0.4, f);
   col *= reach;
-  gShade = mix(1.0, 0.6 + 0.4 * (1.0 - shadow), reach);
   col *= 0.4 + 0.6 * uIntro;
   return col;
 }

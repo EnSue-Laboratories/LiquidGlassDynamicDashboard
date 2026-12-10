@@ -27,6 +27,7 @@ const SETTING_KEYS = new Set([
   "dynamicBgQuality",
   "dynamicBgAccent",
   "dynamicBgFrame",
+  "dynamicBgEdge",
 ]);
 // Wall-clock time wraps every 3 hours so float32 precision stays fine in the
 // shaders; every tab derives the same phase from Date.now().
@@ -395,6 +396,7 @@ export class DynamicBackground {
       text: this.layout?.text,
       accent: this.getAccent(),
       ground: this.getGround(),
+      edge: (Number(state.get("dynamicBgEdge")) || 0) / 100,
     };
   }
 

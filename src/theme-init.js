@@ -371,6 +371,16 @@ try {
   }
 
   var hasIdbBg = localStorage.getItem("has_idb_bg") === "true";
+  // A saved wallpaper can be kept but hidden (a dynamic background is
+  // showing); then nothing below preloads it.
+  if (localStorage.getItem("wallpaperHidden") === "true") {
+    imgUrl = null;
+    hasIdbBg = false;
+    bgMode = null;
+    preloadBackgroundEnabled = false;
+    var hiddenRemote = document.getElementById("ydd-remote-background");
+    if (hiddenRemote) hiddenRemote.remove();
+  }
   if (imgUrl || hasIdbBg) {
     document.documentElement.classList.add("ydd-custom-bg-pending");
   }
@@ -426,7 +436,8 @@ try {
       "--ydd-dbg-frame",
       dynamicBgFrame,
     );
-    document.documentElement.style.backgroundColor = dynamicBgFrame;
+    document.documentElement.style.backgroundColor =
+      dynamicBgPreset === "pebble" ? dynamicBgFrame : "#0b0b0b";
   }
 
   // IndexedDB background preload

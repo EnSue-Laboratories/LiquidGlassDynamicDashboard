@@ -77,6 +77,7 @@ export class ShaderRenderer {
         uCalm: gl.getUniformLocation(prog, "uCalm"),
         uGround: gl.getUniformLocation(prog, "uGround"),
         uText: gl.getUniformLocation(prog, "uText"),
+        uEdge: gl.getUniformLocation(prog, "uEdge"),
       };
     } else if (!gl.isContextLost()) {
       // Shader problems are developer errors; report them once, quietly.
@@ -114,6 +115,7 @@ export class ShaderRenderer {
       calm = [0, 0, 0, 0],
       ground = [30 / 255, 30 / 255, 30 / 255],
       text = [-0.62, -0.14, -0.2, 0.14],
+      edge = 1,
     } = {},
   ) {
     const gl = this.gl;
@@ -136,6 +138,7 @@ export class ShaderRenderer {
     gl.uniform4f(entry.uCalm, calm[0], calm[1], calm[2], calm[3]);
     gl.uniform3f(entry.uGround, ground[0], ground[1], ground[2]);
     gl.uniform4f(entry.uText, text[0], text[1], text[2], text[3]);
+    gl.uniform1f(entry.uEdge, edge);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
   }

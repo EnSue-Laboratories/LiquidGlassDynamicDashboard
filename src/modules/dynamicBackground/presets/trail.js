@@ -15,8 +15,8 @@ vec3 scene(vec2 uv, vec2 p, float t) {
   // space between the text and the widgets.
   float rightLimit = uCalm.z > uCalm.x ? uCalm.x - 0.04 : uText.z + 0.35;
   vec2 A = vec2(leftEdge - 0.08, -0.62);
-  vec2 B = vec2(mix(uText.x, uText.z, 0.75), uText.y - 0.5);
-  vec2 C = vec2(max(rightLimit, uText.z + 0.12), 0.66);
+  vec2 B = vec2(uText.z + 0.02, uText.y - 0.55);
+  vec2 C = vec2(max(rightLimit, uText.z + 0.16), 0.7);
   // Sway: the whole bundle breathes a little.
   B += vec2(0.03 * sin(t * 0.23), 0.025 * sin(t * 0.31));
   vec2 sd = bezierSD(p, A, B, C);
@@ -33,7 +33,10 @@ vec3 scene(vec2 uv, vec2 p, float t) {
   vec3 warm = uAccent;
   vec3 hot = mix(uAccent, vec3(1.0, 0.92, 0.78), 0.7);
   const int N = 18;
+  // Most of the screen is far from the bundle: skip the filament loop there.
+  bool near = abs(sd.x) < spread + 0.05;
   for (int i = 0; i < N; i++) {
+    if (!near) break;
     float fi = float(i);
     float r1 = hash12(vec2(fi, 1.7));
     float r2 = hash12(vec2(fi, 9.1));

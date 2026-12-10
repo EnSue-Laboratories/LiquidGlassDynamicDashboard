@@ -126,6 +126,10 @@ export const CONFIG = {
     dynamicBgQuality: "balanced",
     dynamicBgAccent: "auto",
     dynamicBgFrame: "#1e1e1e",
+    dynamicBgEdge: 100,
+    // A stored wallpaper (upload or Picsum) can be kept but not shown, e.g.
+    // while a dynamic background is active. Removing it is a separate action.
+    wallpaperHidden: false,
     transparencyActive: true,
     grayscaleActive: true,
     normalThemeId: "graphite",
@@ -179,6 +183,8 @@ export const DYNAMIC_BG_FRAMES = Object.freeze([
   "#141414",
   "#0a0a0a",
 ]);
+// Edge blend strength (%) toward the frame colour along the viewport edges.
+export const DYNAMIC_BG_EDGES = Object.freeze([0, 50, 100]);
 // pixelBudget caps the internal render size; fps caps the frame rate.
 export const DYNAMIC_BG_QUALITIES = Object.freeze({
   eco: Object.freeze({ pixelBudget: 1_000_000, maxScale: 1, fps: 30 }),

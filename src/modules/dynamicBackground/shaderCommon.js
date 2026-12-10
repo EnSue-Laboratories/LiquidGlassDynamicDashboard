@@ -30,10 +30,11 @@
 //   uText     xmin, ymin, xmax, ymax (p units) of the clock + greeting
 //             block. Bright features should pass beside, above or below it.
 //   uGround   the browser frame colour (display-encoded RGB, default Ego's
-//             #1e1e1e). Scenes render light over black; main() lays that
-//             light over this ground so unlit areas, and every viewport edge,
-//             are the same neutral charcoal as the browser chrome. Scenes
-//             can deepen it locally through gShade (eased out at edges).
+//             #1e1e1e). Scenes keep their own deep, neutral blacks; main()
+//             only eases the darks toward this colour in a narrow band along
+//             the viewport edges so the page meets the browser chrome
+//             without a seam.
+//   uEdge     strength of that edge ease, 0 (off) to 1.
 //
 // The shared metal library below gives every scene the same studio and the
 // same Fresnel / anisotropic specular model, so the presets read as one
@@ -61,12 +62,9 @@ uniform vec3 uHero;
 uniform vec4 uCalm;
 uniform vec3 uGround;
 uniform vec4 uText;
+uniform float uEdge;
 
 out vec4 outColor;
-
-// Scenes may lower gShade (0..1) to let the frame-coloured ground fall into
-// shadow under their forms; main() eases it back to 1 at the viewport edge.
-float gShade = 1.0;
 
 const float PI = 3.14159265359;
 const float TAU = 6.28318530718;
@@ -252,12 +250,13 @@ void main() {
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(col, mix(vec3(lum), col, 0.45) * 0.5, calm * 0.85);
   col = tonemap(col) * (1.0 - uDim);
-  // Ground: exactly the frame colour at the edges, slightly deeper inside.
-  vec2 edgeDist = min(uv, 1.0 - uv) * uRes / uRes.y;
-  float edge = 1.0 - smoothstep(0.0, 0.09, min(edgeDist.x, edgeDist.y));
-  vec3 ground = pow(uGround, vec3(2.2));
-  col += ground * mix(clamp(gShade, 0.0, 1.0), 1.0, edge);
   col = pow(col, vec3(1.0 / 2.2));
+  // Edge ease: only darks are lifted, only near the border, in display
+  // space so the falloff is perceptually even; lit features keep their light.
+  vec2 edgeDist = min(uv, 1.0 - uv) * uRes / uRes.y;
+  float band = 1.0 - smoothstep(0.0, 0.06, min(edgeDist.x, edgeDist.y));
+  band *= band;
+  col = mix(col, max(col, uGround), band * uEdge);
   float n = ign(gl_FragCoord.xy) + ign(gl_FragCoord.xy + vec2(37.0, 17.0)) - 1.0;
   col += n / 255.0;
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);

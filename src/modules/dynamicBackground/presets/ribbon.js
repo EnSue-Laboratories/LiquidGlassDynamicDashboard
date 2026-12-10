@@ -47,8 +47,10 @@ vec3 scene(vec2 uv, vec2 p, float t) {
       + 0.05 * 3.7 * cos(p.x * 3.7 - fi * 1.3 + t * 0.31)) * swing;
     float halfW = halfW0(fi, t) * taper;
     float d = (p.y - cy) / sqrt(1.0 + slope * slope);
+    // Above this band, or well below its shadow: nothing to draw.
+    if (d > halfW + 0.004 || d < -halfW - 0.14 || halfW < 0.001) continue;
     float across = d / max(halfW, 1e-4); // -1..1 inside the band
-    float aa = max(fwidth(across), 1e-3) * 1.2;
+    float aa = 1.2 / (uRes.y * max(halfW, 1e-4));
     float cover = smoothstep(1.0 + aa, 1.0 - aa, abs(across)) * step(0.001, halfW);
 
     // Hue travels band to band from the accent toward gold.
@@ -72,7 +74,6 @@ vec3 scene(vec2 uv, vec2 p, float t) {
     float below = -d - halfW;
     col *= 1.0 - 0.6 * exp(-max(below, 0.0) / 0.03) * step(0.0, below) * taper;
     col = mix(col, body, cover);
-    gShade = mix(gShade, 0.55, cover);
   }
   return col;
 }

@@ -82,7 +82,6 @@ vec3 scene(vec2 uv, vec2 p, float t) {
         float s1w = pow(max(dot(r, k1), 0.0), 12.0);
         float s2 = pow(max(dot(r, k2), 0.0), 90.0);
         vec3 obj = F * (s1 * 5.0 + s1w * 0.45 + s2 * 2.0) + f0 * 0.03;
-        gShade = mix(gShade, 0.5, cover);
         obj += F * 0.03 * smoothstep(-0.3, 0.8, r.y);
         col = mix(col, obj * (0.35 + 0.65 * uIntro), cover);
       }

@@ -67,8 +67,6 @@ vec3 scene(vec2 uv, vec2 p, float t) {
   // Pointer leans the pool sideways a touch.
   col *= 1.0 + 0.15 * uPointer.x * (u - 0.5);
 
-  // The upper plate sits a little darker than the chrome near the seam.
-  gShade = mix(1.0, 0.72, step(0.0, v) * inSpan * smoothstep(0.45, 0.0, above));
   return col;
 }
 `,

@@ -1005,12 +1005,19 @@ export class FullSettingsModal {
       id: "fs-remove-bg",
       textContent: "Remove",
     });
+    const showSavedBtn = this._el("button", {
+      className: "settings-button hidden",
+      id: "fs-show-saved-bg",
+      textContent: "Show",
+      title: "Show your saved wallpaper again",
+    });
     this.els.fsUploadBg = uploadBtn;
     this.els.fsBgInput = bgFileInput;
     this.els.fsRemoveBg = removeBtn;
+    this.els.fsShowSavedBg = showSavedBtn;
 
     const bgControls = this._el("div", { className: "background-controls" });
-    bgControls.append(uploadBtn, bgFileInput, removeBtn);
+    bgControls.append(uploadBtn, bgFileInput, showSavedBtn, removeBtn);
 
     const freezeBtn = this._el("button", {
       className: "settings-button hidden",
@@ -1570,6 +1577,10 @@ export class FullSettingsModal {
       }
       this._updateBgState();
       this.els.fsBgInput.value = "";
+    });
+    this.els.fsShowSavedBg.addEventListener("click", async () => {
+      await this._sm()?.showSavedWallpaper?.();
+      this._updateBgState();
     });
     this.els.fsRemoveBg.addEventListener("click", async () => {
       const sm = this._sm();
@@ -2655,6 +2666,8 @@ export class FullSettingsModal {
   }
 
   hasCustomBackground() {
+    const sm = this._sm();
+    if (sm?.hasCustomBackground) return sm.hasCustomBackground();
     return Boolean(
       document.body.classList.contains("has-custom-bg") ||
         state.get("backgroundImage") ||
@@ -3084,8 +3097,12 @@ export class FullSettingsModal {
       this.els.fsRndBtn.classList.toggle("hidden", mode === "random");
     }
 
+    const wallpaperHidden = this._sm()?.isWallpaperHidden?.() === true;
     if (this.els.fsRemoveBg) {
-      this.els.fsRemoveBg.classList.toggle("hidden", !hasBg);
+      this.els.fsRemoveBg.classList.toggle("hidden", !hasBg && !wallpaperHidden);
+    }
+    if (this.els.fsShowSavedBg) {
+      this.els.fsShowSavedBg.classList.toggle("hidden", !wallpaperHidden);
     }
     if (this.els.fsFreezeBtn) {
       if (mode === "freeze") {

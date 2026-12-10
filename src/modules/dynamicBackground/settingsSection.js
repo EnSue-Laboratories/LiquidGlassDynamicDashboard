@@ -1,6 +1,10 @@
 import { state } from "../../state.js";
-import { showCustomModal } from "../../utils.js";
-import { DYNAMIC_BG_DIMS } from "../../config.js";
+import {
+  DYNAMIC_BG_ACCENTS,
+  DYNAMIC_BG_DIMS,
+  DYNAMIC_BG_EDGES,
+  DYNAMIC_BG_FRAMES,
+} from "../../config.js";
 import { getPreset, PRESETS } from "./presets/index.js";
 import { getCachedThumbnail, renderThumbnails } from "./thumbnails.js";
 
@@ -11,37 +15,40 @@ const SPEED_OPTIONS = [
   ["normal", "Normal"],
   ["lively", "Lively"],
 ];
+const ACCENT_LABELS = {
+  auto: "Scene colours",
+  graphite: "Graphite",
+  champagne: "Champagne",
+  ember: "Ember",
+  violet: "Violet",
+  cobalt: "Cobalt",
+  jade: "Jade",
+};
+const FRAME_LABELS = {
+  "#1e1e1e": "Ego Lite (#1e1e1e)",
+  "#232323": "#232323",
+  "#1a1a1a": "#1a1a1a",
+  "#141414": "#141414",
+  "#0a0a0a": "#0a0a0a",
+};
 const QUALITY_OPTIONS = [
   ["eco", "Eco (30 fps)"],
   ["balanced", "Balanced"],
   ["high", "High (sharpest)"],
 ];
 
-// Picking a dynamic background replaces wallpapers, gradients and other
-// themes: it switches to the Graphite palette it was designed with.
+// Picking a dynamic background hides (never deletes) a saved wallpaper and
+// replaces gradients and other themes with the Graphite palette it was
+// designed with.
 export async function selectDynamicBackground(id) {
   if (!id) return state.set("dynamicBgPreset", "");
   if (!getPreset(id)) return false;
   const sm = window.__settingsManagerInstance;
 
-  if (sm?.hasCustomBackground?.()) {
-    const decision = await showCustomModal(
-      "Using a dynamic background will permanently delete your custom background. Continue?",
-      true,
-      true,
-      [
-        { text: "OK", value: "ok", width: "110px" },
-        {
-          text: "No",
-          value: "no",
-          width: "110px",
-          style:
-            "background: var(--bg-interactive); color: var(--text-primary);",
-        },
-      ],
-    );
-    if (decision !== "ok") return false;
-    if (!(await sm.removeCustomBg())) return false;
+  // A saved wallpaper is kept, just not shown; Custom BG > Show brings it
+  // back and Remove is still the only way to delete the stored copy.
+  if (sm?.hasCustomBackground?.() && sm.hideWallpaper && !sm.hideWallpaper()) {
+    return false;
   }
 
   if (sm) {
@@ -140,6 +147,21 @@ export function buildDynamicBackgroundSection(modal) {
     DYNAMIC_BG_DIMS.map((value) => [String(value), value ? `${value}%` : "Off"]),
   );
   dim.addEventListener("change", () => state.set("dynamicBgDim", Number(dim.value)));
+  const accent = modal._dropdown(
+    "fs-dbg-accent",
+    Object.keys(DYNAMIC_BG_ACCENTS).map((id) => [id, ACCENT_LABELS[id] || id]),
+  );
+  accent.addEventListener("change", () => state.set("dynamicBgAccent", accent.value));
+  const frame = modal._dropdown(
+    "fs-dbg-frame",
+    DYNAMIC_BG_FRAMES.map((hex) => [hex, FRAME_LABELS[hex] || hex]),
+  );
+  frame.addEventListener("change", () => state.set("dynamicBgFrame", frame.value));
+  const edge = modal._dropdown(
+    "fs-dbg-edge",
+    DYNAMIC_BG_EDGES.map((v) => [String(v), v === 0 ? "Off" : v === 50 ? "Soft" : "Full"]),
+  );
+  edge.addEventListener("change", () => state.set("dynamicBgEdge", Number(edge.value)));
   const quality = modal._dropdown("fs-dbg-quality", QUALITY_OPTIONS);
   quality.addEventListener("change", () => {
     state.set("dynamicBgQuality", quality.value);
@@ -153,6 +175,17 @@ export function buildDynamicBackgroundSection(modal) {
   );
   const speedRow = modal._row("Speed", "How fast the scene flows.", speed);
   const dimRow = modal._row("Dim", "Darken the scene behind your widgets.", dim);
+  const accentRow = modal._row(
+    "Accent",
+    "Recolour the scene's light, or keep its own colours.",
+    accent,
+  );
+  const frameRow = modal._row(
+    "Frame colour",
+    "Your browser's frame colour; the page edges ease into it.",
+    frame,
+  );
+  const edgeRow = modal._row("Edge blend", "How strongly the edges ease into the frame.", edge);
   const qualityRow = modal._row(
     "Quality",
     "Eco saves battery; High renders at full sharpness.",
@@ -164,7 +197,10 @@ export function buildDynamicBackgroundSection(modal) {
     note,
     motionRow,
     speedRow,
+    accentRow,
     dimRow,
+    frameRow,
+    edgeRow,
     qualityRow,
   ]);
 
@@ -177,11 +213,15 @@ export function buildDynamicBackgroundSection(modal) {
     speed.value = state.get("dynamicBgSpeed") || "normal";
     dim.value = String(state.get("dynamicBgDim") || 0);
     quality.value = state.get("dynamicBgQuality") || "balanced";
+    accent.value = state.get("dynamicBgAccent") || "auto";
+    frame.value = state.get("dynamicBgFrame") || "#1e1e1e";
+    edge.value = String(state.get("dynamicBgEdge") ?? 100);
     const off = !selected;
-    [motionRow, speedRow, dimRow, qualityRow].forEach((row) => {
+    const rows = [motionRow, speedRow, accentRow, dimRow, frameRow, edgeRow, qualityRow];
+    rows.forEach((row) => {
       row.classList.toggle("disabled", off);
     });
-    [motion.input, speed, dim, quality].forEach((control) => {
+    [motion.input, speed, accent, dim, frame, edge, quality].forEach((control) => {
       control.disabled = off;
     });
     const text = statusText(window.__yddDynamicBackground);

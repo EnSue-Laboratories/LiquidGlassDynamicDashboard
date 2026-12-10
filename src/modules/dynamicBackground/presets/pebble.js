@@ -41,7 +41,8 @@ vec3 scene(vec2 uv, vec2 p, float t) {
   float R = max(uAnchor.z, 1e-3);
 
   // Ground: Ego graphite, with faint planes receding from the form.
-  vec3 ground = vec3(0.0155, 0.0155, 0.0162);
+  // The quiet scene's ground is the browser frame colour itself.
+  vec3 ground = pow(uGround, vec3(2.2));
   vec2 rel = p - c;
   float ang = atan(rel.y, rel.x);
   float sectors = sin(ang * 6.0 + 0.4);

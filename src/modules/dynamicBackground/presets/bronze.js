@@ -42,7 +42,6 @@ vec3 scene(vec2 uv, vec2 p, float t) {
     // Shadow from this blade onto those behind (and onto the ground).
     float sh = 1.0 - 0.75 * exp(-max(d, 0.0) / 0.04);
     col *= sh;
-    gShade *= mix(1.0, sh, 0.5);
 
     vec2 g = vec2(dFdx(d), dFdy(d));
     vec2 nrm = g / max(length(g), 1e-5);
@@ -53,7 +52,6 @@ vec3 scene(vec2 uv, vec2 p, float t) {
     body += gold * 0.035 * exp(-depth / 0.03) * facing * facing;
     body += gold * 0.0008 * smoothstep(0.0, 1.0, q.y / len);
     col = mix(col, body, cover);
-    gShade = mix(gShade, 0.55, cover);
 
     float lw = 0.9 * px + 0.6 * uPx;
     float rim = exp(-abs(d + lw) / lw);
