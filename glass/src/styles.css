@@ -1,0 +1,102 @@
+/*
+ * The glass island's stylesheet (dist/glass/glass.css), linked after css/main.css.
+ *
+ * Tailwind is here for the vendored kit only:
+ * - No preflight: nothing resets the dashboard's own elements.
+ * - Classes come only from the kit and the island (`source(none)` plus the two @source lines),
+ *   never from the dashboard's markup, so no utility is made for a class name the app uses.
+ * - Theme variables sit in a layer: any variable of the app with the same name wins.
+ * - Utilities are emitted UNLAYERED. css/variables.css has an unlayered
+ *   `* { margin: 0; padding: 0; box-sizing: border-box }`, and unlayered rules beat every
+ *   layered one whatever their specificity: layered, the kit's `px-5` would lose to it. Unlayered,
+ *   a class (0,1,0) beats `*` (0,0,0), and the kit's own `@layer components` rule for glass hosts
+ *   still yields to a utility on the host, as the kit intends.
+ */
+@layer theme;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source(none);
+@source "./components/liquid-glass";
+@source "./island";
+/* Words in the kit's comments and code that are also class names the dashboard gives meaning
+   to: `visible` (its popups' open state) is no utility the kit uses. (`hidden` is, and means
+   what the dashboard's own `.hidden { display: none !important }` means.) */
+@source not inline("visible");
+
+/* The kit's `dark:` classes follow the dashboard's own theme: dark themes, and a wallpaper,
+   over which the dashboard always writes light text. */
+@custom-variant dark (&:where(body[data-theme="dark"] *, body.has-custom-bg *));
+
+/* ---------------------------------------------------------------------------------------- */
+/* The data-lg contract (glass/README.md)                                                    */
+/* ---------------------------------------------------------------------------------------- */
+
+/*
+ * Glass tone. Clear glass picks light or dark glass from the colour it sits on; here that
+ * colour is a wallpaper or a gradient, so the tone is given with the kit's `--glass-tint`,
+ * from the theme the dashboard writes its text for: dark glass under light text.
+ * (#282828 is GlassCard's own dark tint; black is a button's.)
+ */
+[data-lg-on] {
+  --glass-tint: #ffffff;
+}
+:is(body[data-theme="dark"], body.has-custom-bg) [data-lg-on="button"] {
+  --glass-tint: #000000;
+}
+:is(body[data-theme="dark"], body.has-custom-bg) [data-lg-on="card"] {
+  --glass-tint: #282828;
+}
+
+/* A card holds its GlassCard behind its content: a positioned box of its own stacking context.
+   (:where keeps any position the element already has.) */
+:where([data-lg-on="card"]) {
+  position: relative;
+  isolation: isolate;
+}
+
+/*
+ * One look at a time. While an element holds glass, the dashboard's own surface (its colour,
+ * border, shadow and backdrop-filter "glassmorphism") steps aside: for a card at once, since its
+ * GlassCard brings its own CSS look until the glass draws; for a button once the glass has drawn
+ * (`data-glass-ready`), its own look being the look before that, as the kit's hosts do. The kit
+ * says the same (`[data-glass-host][data-glass-ready]`), but several dashboard rules are
+ * `!important` with more specificity (`body.has-custom-bg .corner-button`), so this repeats it
+ * with an id in the selector (:not(#…) matches every element and weighs as an id).
+ */
+:root body [data-lg-on="card"]:not(#lg-glass),
+:root body [data-lg-on="button"][data-glass-ready]:not(#lg-glass) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* A row of controls is 32, 40 or 48 px tall (the kit's sizes `sm`, `md`, `lg`); icon-only
+   buttons are as wide as they are tall. */
+:root body [data-lg-on="button"][data-lg-size="sm"]:not(#lg-glass) {
+  height: 32px;
+}
+:root body [data-lg-on="button"][data-lg-size="md"]:not(#lg-glass) {
+  height: 40px;
+}
+:root body [data-lg-on="button"][data-lg-size="lg"]:not(#lg-glass) {
+  height: 48px;
+}
+:root body [data-lg-on="button"][data-lg-size="sm"][data-lg-icon]:not(#lg-glass) {
+  width: 32px;
+}
+:root body [data-lg-on="button"][data-lg-size="md"][data-lg-icon]:not(#lg-glass) {
+  width: 40px;
+}
+:root body [data-lg-on="button"][data-lg-size="lg"][data-lg-icon]:not(#lg-glass) {
+  width: 48px;
+}
+
+/* ---------------------------------------------------------------------------------------- */
+/* The dashboard's own surfaces (the selector map in island/contract.ts)                      */
+/* ---------------------------------------------------------------------------------------- */
+
+/* Shortcut icons were 52 px; as 48 px glass they keep the same footprint, so the dock does not move. */
+#shortcuts-container .shortcut-icon[data-lg-on][data-lg-size="lg"] {
+  margin: 2px;
+}
