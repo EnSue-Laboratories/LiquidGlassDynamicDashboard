@@ -294,6 +294,7 @@ const FULL_NORMAL_THEME_ORDER = Object.freeze([
   "theme-4",
   "theme-8",
   "default-dark",
+  "graphite",
   "theme-1",
   "theme-2",
   "theme-6",

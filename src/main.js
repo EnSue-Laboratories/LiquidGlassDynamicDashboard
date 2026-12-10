@@ -20,6 +20,7 @@ import { CommandPalette } from "./modules/palette.js";
 import { ZenModeController } from "./modules/zenMode.js";
 import { initializeDefaultTasks } from "./utils.js";
 import { isYddStorageKey } from "./storageKeys.js";
+import { DynamicBackground } from "./modules/dynamicBackground/index.js";
 
 // Startup migration
 function initializeGlowDefault() {
@@ -307,6 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initialize("AI Tools", () => new AiTools());
   initialize("Shortcuts", () => new Shortcuts());
   const settingsManager = initialize("Settings", () => new SettingsManager());
+  initialize("Dynamic background", () => new DynamicBackground());
 
   // Deferred module startup
   const continueStartup = Promise.resolve(

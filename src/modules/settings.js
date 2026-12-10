@@ -772,6 +772,22 @@ export const THEMES = {
       },
     },
     {
+      // Neutral charcoal sampled from the Ego browser's own chrome.
+      id: "graphite",
+      type: "dark",
+      name: "Graphite",
+      colors: {
+        "--bg-primary": "#232323",
+        "--bg-secondary": "#2a2a2a",
+        "--bg-tertiary": "#2c2c2c",
+        "--accent-color": "#e7e0e8",
+        "--text-primary": "#e7e0e8",
+        "--text-secondary": "#a09da1",
+        "--text-placeholder": "#8d8d8d",
+        "--glow-color": "#8d8d8d",
+      },
+    },
+    {
       id: "theme-1",
       type: "dark",
       name: "Crimson Red",
@@ -969,6 +985,7 @@ export const THEMES = {
 const DARK_MODE_THEME_IDS = new Set([
   "default-light",
   "default-dark",
+  "graphite",
   "theme-1",
   "theme-2",
   "theme-3",
@@ -1023,6 +1040,16 @@ const LIGHT_THEME_DARK_VARIANTS = {
 };
 
 const DARK_THEME_LIGHT_VARIANTS = {
+  graphite: {
+    "--bg-primary": "#e8e8e8",
+    "--bg-secondary": "#f6f6f6",
+    "--bg-tertiary": "#efefef",
+    "--accent-color": "#232323",
+    "--text-primary": "#1f1f1f",
+    "--text-secondary": "#5a585b",
+    "--text-placeholder": "#8a8a8a",
+    "--glow-color": "#9a9a9a",
+  },
   "theme-1": {
     "--bg-primary": "#f4f4f4",
     "--bg-secondary": "#ffffff",
@@ -2324,6 +2351,11 @@ export class SettingsManager {
     }
 
     this.disableAutoTheme();
+    // Choosing another theme replaces the dynamic background; Graphite is
+    // the dynamic background's own palette, so it keeps it.
+    if (isGradient || theme.id !== "graphite") {
+      state.set("dynamicBgPreset", "");
+    }
     if (isGradient) this.applyGradientTheme(theme);
     else this.applyNormalTheme(theme);
     this.recordThemePresetUse(theme.id);

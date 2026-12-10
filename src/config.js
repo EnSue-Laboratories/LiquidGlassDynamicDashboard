@@ -119,9 +119,14 @@ export const CONFIG = {
     darkSignalBackgroundActive: true,
     darkSignalBackgroundEverActivated: false,
     darkSignalBackgroundHintCount: 0,
+    dynamicBgPreset: "carbon",
+    dynamicBgMotion: true,
+    dynamicBgSpeed: "normal",
+    dynamicBgDim: 0,
+    dynamicBgQuality: "balanced",
     transparencyActive: true,
     grayscaleActive: true,
-    normalThemeId: "default-dark",
+    normalThemeId: "graphite",
     linkTargets: {
       ai: "_blank",
       apps: "_blank",
@@ -143,6 +148,22 @@ export const CONFIG = {
     social: "assets/socials/",
   },
 };
+
+// Dynamic background options
+// Fresh installs start on the Graphite theme with the Carbon dynamic
+// background; src/theme-init.js pins existing users to their previous look.
+export const DYNAMIC_BG_SPEEDS = Object.freeze({
+  calm: 0.55,
+  normal: 1,
+  lively: 1.6,
+});
+export const DYNAMIC_BG_DIMS = Object.freeze([0, 15, 30, 45]);
+// pixelBudget caps the internal render size; fps caps the frame rate.
+export const DYNAMIC_BG_QUALITIES = Object.freeze({
+  eco: Object.freeze({ pixelBudget: 1_000_000, maxScale: 1, fps: 30 }),
+  balanced: Object.freeze({ pixelBudget: 1_800_000, maxScale: 1, fps: 60 }),
+  high: Object.freeze({ pixelBudget: 4_200_000, maxScale: 2, fps: 60 }),
+});
 
 // Font options
 export const FONT_OPTIONS = Object.freeze([

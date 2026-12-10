@@ -1,3 +1,10 @@
+import {
+  DYNAMIC_BG_DIMS,
+  DYNAMIC_BG_QUALITIES,
+  DYNAMIC_BG_SPEEDS,
+} from "./config.js";
+import { PRESET_IDS } from "./modules/dynamicBackground/presets/index.js";
+
 // Validation limits
 export const MAX_SHORTCUTS = 20;
 export const MIN_SHORTCUTS = 5;
@@ -15,6 +22,40 @@ export const MAX_CUSTOM_SEARCH_QUERY_PARAM_LENGTH = 64;
 export const MAX_CUSTOM_APPS = 20;
 export const MAX_CUSTOM_APP_NAME_LENGTH = 35;
 export const MAX_CUSTOM_APP_URL_LENGTH = 2048;
+
+// Dynamic background validation
+export function normalizeDynamicBackgroundSetting(key, value) {
+  if (key === "dynamicBgPreset") {
+    if (value === "" || PRESET_IDS.includes(value)) return value;
+    throw new TypeError("Invalid dynamic background preset");
+  }
+  if (key === "dynamicBgMotion") {
+    if (typeof value === "boolean") return value;
+    throw new TypeError("Invalid dynamic background motion");
+  }
+  if (key === "dynamicBgSpeed") {
+    if (Object.hasOwn(DYNAMIC_BG_SPEEDS, value)) return value;
+    throw new TypeError("Invalid dynamic background speed");
+  }
+  if (key === "dynamicBgDim") {
+    const dim = Number(value);
+    if (DYNAMIC_BG_DIMS.includes(dim)) return dim;
+    throw new TypeError("Invalid dynamic background dim");
+  }
+  if (key === "dynamicBgQuality") {
+    if (Object.hasOwn(DYNAMIC_BG_QUALITIES, value)) return value;
+    throw new TypeError("Invalid dynamic background quality");
+  }
+  return value;
+}
+
+export const DYNAMIC_BG_SETTING_KEYS = Object.freeze([
+  "dynamicBgPreset",
+  "dynamicBgMotion",
+  "dynamicBgSpeed",
+  "dynamicBgDim",
+  "dynamicBgQuality",
+]);
 
 // Theme value validation
 export const THEME_COLOR_KEYS = Object.freeze([

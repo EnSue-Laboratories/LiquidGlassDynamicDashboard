@@ -19,6 +19,40 @@ try {
     document.documentElement.classList.add("zen-mode-preload");
   }
 
+  // Install defaults: fresh installs open on the Graphite theme with the
+  // Carbon dynamic background; existing installs keep their previous look.
+  var hasExistingYddData = false;
+  for (var keyIndex = 0; keyIndex < localStorage.length; keyIndex += 1) {
+    var storedKey = localStorage.key(keyIndex) || "";
+    if (
+      storedKey.indexOf("ydd_state_version:") === 0 ||
+      storedKey.indexOf("welcomeShown_") === 0 ||
+      [
+        "darkMode",
+        "normalThemeId",
+        "gradientModeActive",
+        "backgroundImage",
+        "glowDefaultOffMigrated",
+        "keyMap",
+        "todos",
+        "userShortcuts",
+        "ydd_daily_greeting",
+      ].indexOf(storedKey) !== -1
+    ) {
+      hasExistingYddData = true;
+      break;
+    }
+  }
+  if (localStorage.getItem("dynamicBgPreset") === null) {
+    localStorage.setItem(
+      "dynamicBgPreset",
+      hasExistingYddData ? '""' : '"carbon"',
+    );
+    if (hasExistingYddData && localStorage.getItem("normalThemeId") === null) {
+      localStorage.setItem("normalThemeId", '"default-dark"');
+    }
+  }
+
   // Theme color fallbacks
   var THEME_COLORS = {
     "default-light": "#c3c3c3",
@@ -31,6 +65,7 @@ try {
     "theme-6": "#0A043C",
     "theme-7": "#0f0f15",
     "theme-8": "#ded6ff",
+    "graphite": "#232323",
   };
 
   var THEME_DARK_COLORS = {
@@ -45,11 +80,12 @@ try {
     "theme-2": "#e7f3d0",
     "theme-6": "#d8f7f7",
     "theme-7": "#d9e2c5",
+    "graphite": "#e8e8e8",
   };
 
   var dm = localStorage.getItem("darkMode");
   var gm = localStorage.getItem("gradientModeActive");
-  var thId = (localStorage.getItem("normalThemeId") || '"default-dark"')
+  var thId = (localStorage.getItem("normalThemeId") || '"graphite"')
     .replace(/^"|"$/g, "");
 
   if (gm !== "true" && (dm === null || dm === "true")) {
@@ -350,6 +386,40 @@ try {
     preloader.textContent = "body { background-color: " + pColor +
       " !important; background-image: none !important; transition: none !important; }";
     document.head.appendChild(preloader);
+  }
+
+  // Dynamic background preload: paint the preset's static fallback on first
+  // paint so the canvas can cross-fade in without a flash of the old theme.
+  var DYNAMIC_BG_BASES = {
+    carbon: "#14171b",
+    lumen: "#060408",
+    eclipse: "#040202",
+    satin: "#050506",
+    redline: "#030304",
+    bronze: "#030202",
+    pebble: "#1e1e1f",
+    prism: "#040405",
+  };
+  var dynamicBgPreset = readStoredString(
+    localStorage.getItem("dynamicBgPreset"),
+    "",
+  );
+  if (
+    Object.prototype.hasOwnProperty.call(DYNAMIC_BG_BASES, dynamicBgPreset) &&
+    gm !== "true" &&
+    (dm === null || dm === "true") &&
+    !imgUrl &&
+    !hasIdbBg &&
+    bgMode !== '"random"' &&
+    bgMode !== '"freeze"' &&
+    localStorage.getItem("autoTheme") !== "true"
+  ) {
+    document.documentElement.setAttribute(
+      "data-dynamic-bg-preload",
+      dynamicBgPreset,
+    );
+    document.documentElement.style.backgroundColor =
+      DYNAMIC_BG_BASES[dynamicBgPreset];
   }
 
   // IndexedDB background preload
