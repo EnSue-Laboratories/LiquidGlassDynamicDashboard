@@ -184,6 +184,13 @@ export class CommandPalette {
         action: () => this.toggleBooleanState("showAiTools", false),
       },
       {
+        id: "apps-edit",
+        name: "Edit Apps Launcher (Add, Hide, Reorder Links)",
+        icon: "✏️",
+        shortcut: "",
+        action: () => window.YD_Apps?.openEditor?.(),
+      },
+      {
         id: "check-updates",
         name: "Check for Updates",
         icon: "🔄",
@@ -695,7 +702,7 @@ export class CommandPalette {
     const placeholders = {
       main: "Type a command or search... (Esc to close)",
       search: "Choose a search engine or platform... (Backspace to go back)",
-      apps: "Search Google Apps... (Backspace to go back)",
+      apps: "Search Apps... (Backspace to go back)",
       ai: "Search AI Tools... (Backspace to go back)",
       socials: "Search Social Links... (Backspace to go back)",
     };

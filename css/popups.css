@@ -544,7 +544,7 @@ body.has-custom-bg .tool-edit-button {
 #apps-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-auto-flow: row dense;
+  grid-auto-flow: row;
   gap: 6px;
   padding: 0;
 }
@@ -1023,7 +1023,7 @@ body.gradient-mode-active .settings-dropdown option {
 
 .apps-footer {
   display: grid;
-  grid-template-columns: minmax(36px, 1fr) auto minmax(36px, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.35rem;
   margin-top: 1rem;
@@ -1112,6 +1112,47 @@ body.gradient-mode-active .settings-dropdown option {
 #apps-edit-button {
   grid-column: 1;
   justify-self: start;
+  gap: 0.3rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.6rem 0.3rem 0.35rem !important;
+}
+.apps-edit-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.apps-grid-divider.is-editable {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: auto;
+  margin: 0.15rem 0;
+  padding: 0.3rem 0.4rem;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.apps-grid-divider.is-editable::before,
+.apps-grid-divider.is-editable::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--bg-interactive);
+}
+.apps-grid-divider.is-editable:hover {
+  background-color: var(--bg-hover-translucent);
+}
+.apps-grid-divider.is-editable.is-selected {
+  background-color: var(--bg-interactive);
+  box-shadow: inset 0 0 0 2px var(--accent-color);
+}
+.apps-grid-divider.is-editable.is-hidden {
+  opacity: 0.45;
 }
 .apps-edit-hint {
   position: fixed;

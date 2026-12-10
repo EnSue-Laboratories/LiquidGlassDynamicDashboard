@@ -213,7 +213,7 @@
     </button>
 
     <button id="apps-toggle-button" class="corner-button top-right"
-      aria-label="Open Google Apps" aria-controls="apps-popup"
+      aria-label="Open apps launcher" aria-controls="apps-popup"
       aria-expanded="false">
       <span class="icon-grid">
         <svg
@@ -376,12 +376,13 @@
 
     <div id="apps-popup" class="popup-container" role="dialog"
       aria-labelledby="apps-popup-title" aria-hidden="true">
-      <h2 id="apps-popup-title" class="visually-hidden">Google Apps</h2>
+      <h2 id="apps-popup-title" class="visually-hidden">Apps</h2>
       <div id="apps-grid"></div>
       <div class="apps-footer">
         <button id="apps-edit-button"
           class="tool-edit-button apps-footer-action" type="button"
-          aria-label="Edit apps" aria-pressed="false">
+          aria-label="Edit apps" aria-pressed="false"
+          title="Add, hide, rename or reorder apps">
           <svg class="icon-pencil" stroke="currentColor" width="24" height="24"
             viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true">
@@ -405,8 +406,9 @@
             <circle cx="12" cy="12" r="10" opacity="0.55"></circle>
             <polyline points="7.5 12.2 10.5 15 16.5 9"></polyline>
           </svg>
+          <span class="apps-edit-label" aria-hidden="true">Edit</span>
         </button>
-        <span class="apps-footer-label">Drag and drop to rearrange apps</span>
+        <span class="apps-footer-label">Drag to reorder</span>
         <div class="apps-footer-actions">
           <button id="apps-more-button"
             class="tool-edit-button apps-footer-action hidden" type="button"
@@ -433,6 +435,17 @@
                   <rect width="24" height="24" fill="currentColor" />
                 </clipPath>
               </defs>
+            </svg>
+          </button>
+          <button id="apps-reset-button"
+            class="tool-edit-button apps-footer-action hidden" type="button"
+            aria-label="Reset apps to default" title="Reset apps to default">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
             </svg>
           </button>
           <button id="apps-add-button"

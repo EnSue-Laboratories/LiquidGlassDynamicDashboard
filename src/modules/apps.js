@@ -22,7 +22,7 @@ const CUSTOM_APP_ICON_MAX_BYTES = 5 * 1024 * 1024;
 const APP_DIVIDER_ID = "app-divider";
 const APP_EDIT_HINT_LIMIT = 10;
 const APP_EDIT_HINT_DURATION = 7000;
-const MIN_VISIBLE_APPS = 12;
+const MIN_VISIBLE_APPS = 1;
 const CUSTOM_APP_IMAGE_TYPES = new Set([
   "image/avif",
   "image/gif",
@@ -40,7 +40,7 @@ const getDefaultAppId = (name) =>
       .replace(/^-+|-+$/g, "")
   }`;
 
-// Google apps grid
+// Apps launcher grid
 export class AppGrid {
   constructor() {
     this.els = {
@@ -50,6 +50,8 @@ export class AppGrid {
       editBtn: document.getElementById("apps-edit-button"),
       addBtn: document.getElementById("apps-add-button"),
       moreBtn: document.getElementById("apps-more-button"),
+      resetBtn: document.getElementById("apps-reset-button"),
+      footerLabel: document.querySelector("#apps-popup .apps-footer-label"),
       hint: document.getElementById("apps-edit-hint"),
     };
 
@@ -85,6 +87,10 @@ export class AppGrid {
     this.els.moreBtn?.addEventListener("click", (event) => {
       event.stopPropagation();
       this.openSelectionActions();
+    });
+    this.els.resetBtn?.addEventListener("click", (event) => {
+      event.stopPropagation();
+      this.resetToDefaults();
     });
 
     document.addEventListener("click", (event) => {
@@ -299,7 +305,7 @@ export class AppGrid {
     timer.setAttribute("aria-hidden", "true");
     this.els.hint.replaceChildren(
       document.createTextNode(
-        "Click apps to modify, hide, or delete them. Use the + icon to add a new app.",
+        "Click apps to modify, hide, or delete them. Use + to add any website, and the reset arrow to restore the defaults.",
       ),
       timer,
     );
@@ -345,14 +351,50 @@ export class AppGrid {
     });
     this.els.grid.innerHTML = "";
 
-    order
-      .map((id) => appMap.get(id))
-      .filter(Boolean)
-      .forEach((app) => {
+    const orderedApps = order.map((id) => appMap.get(id)).filter(Boolean);
+    const isShown = (app) =>
+      app && !app.isDivider && hiddenApps[app.id] !== true;
+    orderedApps
+      .forEach((app, index) => {
         if (app.isDivider) {
+          const dividerHidden = hiddenApps[app.id] === true;
+          if (!this.isEditMode) {
+            // Only separate two groups of visible apps; never dangle.
+            if (
+              dividerHidden ||
+              !orderedApps.slice(0, index).some(isShown) ||
+              !orderedApps.slice(index + 1).some(isShown)
+            ) return;
+          }
           const divider = document.createElement("div");
           divider.className = "apps-grid-divider";
           divider.dataset.appId = app.id;
+          if (this.isEditMode) {
+            const selected = this.selectedIds.has(app.id);
+            divider.classList.add("is-editable");
+            divider.classList.toggle("is-selected", selected);
+            divider.classList.toggle("is-hidden", dividerHidden);
+            divider.setAttribute("role", "button");
+            divider.tabIndex = 0;
+            divider.setAttribute("aria-pressed", String(selected));
+            divider.setAttribute(
+              "aria-label",
+              `Select divider line${dividerHidden ? " (hidden)" : ""}`,
+            );
+            const label = document.createElement("span");
+            label.className = "apps-grid-divider-label";
+            label.textContent = dividerHidden ? "Divider · Hidden" : "Divider";
+            divider.appendChild(label);
+            divider.addEventListener("click", () => {
+              this.toggleSelection(app.id);
+            });
+            divider.addEventListener("keydown", (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                this.toggleSelection(app.id);
+              }
+            });
+          }
           this.els.grid.appendChild(divider);
           return;
         }
@@ -387,6 +429,9 @@ export class AppGrid {
             if (event.key === "ArrowUp" || event.key === "ArrowDown") {
               event.preventDefault();
               this.moveItem(app.id, event.key === "ArrowUp" ? -1 : 1);
+              this.els.grid
+                .querySelector(`.app-item[data-app-id="${CSS.escape(app.id)}"]`)
+                ?.focus();
               return;
             }
             if (event.key === "Enter" || event.key === " ") {
@@ -444,6 +489,21 @@ export class AppGrid {
       "hidden",
       !this.isEditMode || this.selectedIds.size > 0,
     );
+    this.els.resetBtn?.classList.toggle(
+      "hidden",
+      !this.isEditMode || this.selectedIds.size > 0,
+    );
+    const editLabel = this.els.editBtn?.querySelector(".apps-edit-label");
+    if (editLabel) editLabel.textContent = this.isEditMode ? "Done" : "Edit";
+    this.els.editBtn?.setAttribute(
+      "aria-label",
+      this.isEditMode ? "Finish editing apps" : "Edit apps",
+    );
+    if (this.els.footerLabel) {
+      this.els.footerLabel.textContent = this.isEditMode
+        ? "Select apps to change them"
+        : "Drag to reorder";
+    }
     this.els.moreBtn?.classList.toggle(
       "hidden",
       !this.isEditMode || this.selectedIds.size === 0,
@@ -462,8 +522,9 @@ export class AppGrid {
     if (this.selectedIds.has(id)) this.selectedIds.delete(id);
     else this.selectedIds.add(id);
 
+    const escapedId = CSS.escape(id);
     const item = this.els.grid.querySelector(
-      `.app-item[data-app-id="${CSS.escape(id)}"]`,
+      `.app-item[data-app-id="${escapedId}"], .apps-grid-divider[data-app-id="${escapedId}"]`,
     );
     item?.classList.toggle("is-selected", this.selectedIds.has(id));
     item?.setAttribute("aria-pressed", String(this.selectedIds.has(id)));
@@ -472,9 +533,7 @@ export class AppGrid {
 
   getSelectedApps() {
     const selected = this.selectedIds;
-    return this.getAllApps().filter(
-      (app) => !app.isDivider && selected.has(app.id),
-    );
+    return this.getAllApps().filter((app) => selected.has(app.id));
   }
 
   async openSelectionActions() {
@@ -499,7 +558,7 @@ export class AppGrid {
         className: "settings-button danger",
       });
     }
-    if (selected.length === 1) {
+    if (selected.length === 1 && !selected[0].isDivider) {
       buttons.push({ text: "Modify", value: "modify", width: "90px" });
     }
     buttons.push({
@@ -521,7 +580,9 @@ export class AppGrid {
         this.toggleSelectedVisibility(selected);
       }
       if (action === "delete") await this.deleteSelectedApps(selected);
-      if (action === "modify" && selected.length === 1) {
+      if (
+        action === "modify" && selected.length === 1 && !selected[0].isDivider
+      ) {
         this.openAppModal(selected[0]);
       }
     } finally {
@@ -598,6 +659,59 @@ export class AppGrid {
     }
     this.selectedIds.clear();
     this.closeAppModal();
+  }
+
+  async resetToDefaults() {
+    if (this._actionModalOpen) return;
+    const customCount = (state.get("customApps") || []).length;
+    const buttons = customCount
+      ? [
+        { text: "Keep my apps", value: "keep", width: "130px" },
+        {
+          text: "Remove them",
+          value: "all",
+          width: "130px",
+          className: "settings-button danger",
+        },
+      ]
+      : [{ text: "Reset", value: "keep", width: "110px" }];
+    buttons.push({
+      text: "Cancel",
+      value: "cancel",
+      width: customCount ? "130px" : "110px",
+      style: "background: var(--bg-interactive); color: var(--text-primary);",
+    });
+
+    this._actionModalOpen = true;
+    let action;
+    try {
+      action = await showCustomModal(
+        customCount
+          ? `Restore the default apps, names, icons and order?\n\nYou also have ${customCount} app${
+            customCount === 1 ? "" : "s"
+          } you added. Keep them, or remove them too?`
+          : "Restore the default apps, names, icons and order?",
+        true,
+        false,
+        buttons,
+      );
+    } finally {
+      this._actionModalOpen = false;
+    }
+    if (action !== "keep" && action !== "all") return;
+
+    this.selectedIds.clear();
+    const saved = (action !== "all" || state.set("customApps", [])) &&
+      state.set("googleAppOverrides", {}) &&
+      state.set("hiddenApps", {}) &&
+      state.set("googleAppsOrder", []);
+    this.initializeOrderState();
+    this.render();
+    if (!saved) {
+      await showCustomModal(
+        "The apps could not be fully reset. Check browser storage.",
+      );
+    }
   }
 
   async deleteSelectedApps(selected = this.getSelectedApps()) {
@@ -1134,7 +1248,13 @@ export class AppGrid {
     const targetPosition = order.indexOf(targetId);
     if (targetPosition < 0) return;
 
-    order.splice(targetPosition + 1, 0, movedApp);
+    // Moving up lands before the target, moving down lands after it, so
+    // any position (including the first) can be reached by dragging.
+    order.splice(
+      sourceIndex > targetIndex ? targetPosition : targetPosition + 1,
+      0,
+      movedApp,
+    );
     state.set("googleAppsOrder", order);
   }
 
@@ -1147,8 +1267,19 @@ export class AppGrid {
     state.set("googleAppsOrder", order);
   }
 
+  openEditor() {
+    if (state.get("zenMode")) return;
+    if (state.get("showApps") === false) state.set("showApps", true);
+    // Defer so the click that triggered this cannot close the popup again.
+    window.setTimeout(() => {
+      if (!this.els.popup.classList.contains("visible")) this.toggle();
+      if (!this.isEditMode) this.setEditMode(true);
+    }, 0);
+  }
+
   updateVisibility() {
-    const show = state.get("showApps");
+    const show = state.get("showApps") !== false;
+    if (!show && this.els.popup.classList.contains("visible")) this.close();
     this.els.btn.classList.toggle("hidden", !show);
   }
 }
