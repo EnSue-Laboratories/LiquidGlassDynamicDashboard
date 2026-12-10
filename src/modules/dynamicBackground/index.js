@@ -2,6 +2,7 @@ import { state } from "../../state.js";
 import { DYNAMIC_BG_QUALITIES, DYNAMIC_BG_SPEEDS } from "../../config.js";
 import { getPreset, PRESETS } from "./presets/index.js";
 import { ShaderRenderer } from "./renderer.js";
+import { bindMiniDynamicBackgroundSelect } from "./settingsSection.js";
 
 // Dynamic background controller.
 //
@@ -13,7 +14,6 @@ import { ShaderRenderer } from "./renderer.js";
 //   window "ydd:dynamic-bg-change" on preset/motion change and after any
 //                                  new still frame
 
-export const GRAPHITE_THEME_ID = "graphite";
 const CHANGE_EVENT = "ydd:dynamic-bg-change";
 const SETTING_KEYS = new Set([
   "dynamicBgPreset",
@@ -51,6 +51,8 @@ export class DynamicBackground {
     this.cssWidth = 0;
     this.cssHeight = 0;
     this.pointer = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, movedAt: 0 };
+    this.anchor = [0, 0, 0];
+    this.anchorCheckedAt = 0;
     this.lastPublished = { preset: null, motion: null };
     this.stats = { compileMs: null, firstFrameMs: null };
     this.reduceMotionQuery = window.matchMedia?.(
@@ -127,7 +129,14 @@ export class DynamicBackground {
     });
 
     window.__yddDynamicBackground = this;
+    bindMiniDynamicBackgroundSelect();
     this.sync();
+    // Web fonts can move the clock after the first frame; re-place anchors.
+    document.fonts?.ready?.then(() => {
+      if (!this.activePreset?.anchor || this.renderMode !== "webgl") return;
+      this.measureAnchor();
+      if (this.motion !== "live") this.renderStill();
+    });
   }
 
   // ---- state -------------------------------------------------------------
@@ -303,6 +312,7 @@ export class DynamicBackground {
     }
     this.cssWidth = width;
     this.cssHeight = height;
+    if (this.activePreset?.anchor) this.measureAnchor();
     this.renderScale = scale;
     this.renderer.setSize(
       Math.max(1, Math.round(width * scale)),
@@ -365,7 +375,35 @@ export class DynamicBackground {
       cssHeight: this.cssHeight,
       pointerX: this.pointer.x,
       pointerY: this.pointer.y,
+      anchor: this.anchor,
     };
+  }
+
+  // Object scenes sit above the clock (or beside it when there is no room)
+  // so the form complements the time instead of colliding with it.
+  measureAnchor() {
+    const w = this.cssWidth || window.innerWidth;
+    const h = this.cssHeight || window.innerHeight;
+    const clock = document.querySelector(".master-clock-container") ||
+      document.getElementById("digital-clock-container");
+    const rect = clock?.getBoundingClientRect();
+    const radius = Math.max(34, Math.min(58, h * 0.062));
+    let x = w * 0.25;
+    let y = h * 0.3;
+    if (rect && rect.width > 0 && rect.height > 0) {
+      x = rect.left + rect.width / 2;
+      const room = rect.top;
+      if (room >= radius * 2 + 64) {
+        y = rect.top - radius - Math.min(56, (room - radius * 2) * 0.35);
+      } else if (rect.left >= radius * 2 + 48) {
+        x = rect.left - radius - 32;
+        y = rect.top + rect.height / 2;
+      } else {
+        y = Math.max(radius + 16, rect.top - radius - 12);
+      }
+    }
+    // Convert CSS px (y down) to p units (y up, centred, divided by height).
+    this.anchor = [(x - w / 2) / h, (h / 2 - y) / h, radius / h];
   }
 
   renderStill() {
@@ -388,6 +426,11 @@ export class DynamicBackground {
     const dt = this.lastFrameAt ? (now - this.lastFrameAt) / 1000 : 1 / 60;
     this.lastFrameAt = now;
     this.stepPointer(now, dt);
+    // Layout can shift (clock style, widgets); re-measure about once a second.
+    if (this.activePreset.anchor && now - this.anchorCheckedAt > 1000) {
+      this.anchorCheckedAt = now;
+      this.measureAnchor();
+    }
     const introProgress = this.introStart === null
       ? 1
       : (now - this.introStart) / (INTRO_SECONDS * 1000);

@@ -17,6 +17,9 @@
 //             back to 0 when the pointer rests or leaves). Scenes nudge the
 //             light / view angle with it; never the geometry under text.
 //   uPx       one CSS pixel in p units, for sizing rims and fine detail.
+//   uAnchor   focal point for object scenes: xy centre and z radius in p
+//             units, measured from the clock so objects sit beside text,
+//             never under it. (0,0,0) for presets that do not use it.
 
 export const VERTEX_SHADER = `#version 300 es
 void main() {
@@ -34,6 +37,7 @@ uniform float uDim;
 uniform float uPx;
 uniform float uIntro;
 uniform vec2 uPointer;
+uniform vec3 uAnchor;
 
 out vec4 outColor;
 

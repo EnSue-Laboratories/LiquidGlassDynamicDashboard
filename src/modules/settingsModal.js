@@ -31,6 +31,7 @@ import {
   syncSuggestionModeSelect,
   validateCustomSuggestionRelay,
 } from "./suggestions.js";
+import { buildDynamicBackgroundSection } from "./dynamicBackground/settingsSection.js";
 
 // Modal configuration
 const KEY_LABELS = Object.freeze({
@@ -1074,6 +1075,7 @@ export class FullSettingsModal {
         blurRow,
       ]),
     );
+    pane.appendChild(buildDynamicBackgroundSection(this));
 
     const normalGrid = this._el("div", { className: "fs-themes-grid" });
     this.els.fsNormalThemes = normalGrid;

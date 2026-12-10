@@ -71,6 +71,7 @@ export class ShaderRenderer {
         uPx: gl.getUniformLocation(prog, "uPx"),
         uIntro: gl.getUniformLocation(prog, "uIntro"),
         uPointer: gl.getUniformLocation(prog, "uPointer"),
+        uAnchor: gl.getUniformLocation(prog, "uAnchor"),
       };
     } else if (!gl.isContextLost()) {
       // Shader problems are developer errors; report them once, quietly.
@@ -86,13 +87,6 @@ export class ShaderRenderer {
     return entry;
   }
 
-  // Precompile on the driver's background thread where supported, so the
-  // first switch to a preset does not hitch.
-  warm(presets) {
-    if (!this.gl || this.lost) return;
-    presets.forEach((preset) => this.program(preset));
-  }
-
   setSize(width, height) {
     if (this.canvas.width !== width) this.canvas.width = width;
     if (this.canvas.height !== height) this.canvas.height = height;
@@ -102,8 +96,15 @@ export class ShaderRenderer {
   // how far the internal render scale has been reduced.
   render(
     preset,
-    { time = 0, dim = 0, cssHeight = 0, intro = 1, pointerX = 0, pointerY = 0 } =
-      {},
+    {
+      time = 0,
+      dim = 0,
+      cssHeight = 0,
+      intro = 1,
+      pointerX = 0,
+      pointerY = 0,
+      anchor = [0, 0, 0],
+    } = {},
   ) {
     const gl = this.gl;
     if (!gl || this.lost) return false;
@@ -119,6 +120,7 @@ export class ShaderRenderer {
     gl.uniform1f(entry.uPx, 1 / Math.max(1, cssHeight || height));
     gl.uniform1f(entry.uIntro, intro);
     gl.uniform2f(entry.uPointer, pointerX, pointerY);
+    gl.uniform3f(entry.uAnchor, anchor[0], anchor[1], anchor[2]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
   }

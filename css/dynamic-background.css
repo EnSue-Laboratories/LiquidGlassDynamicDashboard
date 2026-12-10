@@ -25,7 +25,8 @@ body[data-dynamic-bg] #ydd-dynamic-bg.is-visible {
    attribute before the body exists), while the first frame compiles, and
    permanently if WebGL2 is unavailable or the context is lost. */
 html[data-dynamic-bg-preload="carbon"],
-body[data-dynamic-bg="carbon"] {
+body[data-dynamic-bg="carbon"],
+.ydd-dbg-thumb[data-preset="carbon"] {
   --ydd-dbg-fallback:
     radial-gradient(110% 70% at 22% 20%, #2c333c 0%, rgba(44, 51, 60, 0) 60%),
     radial-gradient(90% 60% at 30% 95%, #262c33 0%, rgba(38, 44, 51, 0) 70%),
@@ -34,7 +35,8 @@ body[data-dynamic-bg="carbon"] {
 }
 
 html[data-dynamic-bg-preload="lumen"],
-body[data-dynamic-bg="lumen"] {
+body[data-dynamic-bg="lumen"],
+.ydd-dbg-thumb[data-preset="lumen"] {
   --ydd-dbg-fallback:
     radial-gradient(60% 55% at 70% 72%, #160c1d 0%, rgba(22, 12, 29, 0) 70%),
     radial-gradient(55% 55% at 0% 0%, #170a1d 0%, rgba(23, 10, 29, 0) 70%),
@@ -43,7 +45,8 @@ body[data-dynamic-bg="lumen"] {
 }
 
 html[data-dynamic-bg-preload="eclipse"],
-body[data-dynamic-bg="eclipse"] {
+body[data-dynamic-bg="eclipse"],
+.ydd-dbg-thumb[data-preset="eclipse"] {
   --ydd-dbg-fallback:
     radial-gradient(45% 60% at 52% 18%, #4a1605 0%, rgba(74, 22, 5, 0) 65%),
     radial-gradient(70% 55% at 85% 105%, #0a2328 0%, rgba(10, 35, 40, 0) 70%),
@@ -52,7 +55,8 @@ body[data-dynamic-bg="eclipse"] {
 }
 
 html[data-dynamic-bg-preload="satin"],
-body[data-dynamic-bg="satin"] {
+body[data-dynamic-bg="satin"],
+.ydd-dbg-thumb[data-preset="satin"] {
   --ydd-dbg-fallback:
     radial-gradient(45% 40% at 62% 42%, #2c2e33 0%, rgba(44, 46, 51, 0) 70%),
     radial-gradient(35% 28% at 32% 62%, #1a1b1f 0%, rgba(26, 27, 31, 0) 70%),
@@ -61,7 +65,8 @@ body[data-dynamic-bg="satin"] {
 }
 
 html[data-dynamic-bg-preload="redline"],
-body[data-dynamic-bg="redline"] {
+body[data-dynamic-bg="redline"],
+.ydd-dbg-thumb[data-preset="redline"] {
   --ydd-dbg-fallback:
     radial-gradient(40% 35% at 18% 28%, #121d29 0%, rgba(18, 29, 41, 0) 70%),
     radial-gradient(110% 90% at 110% 120%, rgba(70, 0, 6, 0.45) 0%,
@@ -71,7 +76,8 @@ body[data-dynamic-bg="redline"] {
 }
 
 html[data-dynamic-bg-preload="bronze"],
-body[data-dynamic-bg="bronze"] {
+body[data-dynamic-bg="bronze"],
+.ydd-dbg-thumb[data-preset="bronze"] {
   --ydd-dbg-fallback:
     radial-gradient(55% 65% at 40% 70%, #140e08 0%, rgba(20, 14, 8, 0) 70%),
     linear-gradient(180deg, #040302 0%, #020202 100%);
@@ -79,7 +85,8 @@ body[data-dynamic-bg="bronze"] {
 }
 
 html[data-dynamic-bg-preload="pebble"],
-body[data-dynamic-bg="pebble"] {
+body[data-dynamic-bg="pebble"],
+.ydd-dbg-thumb[data-preset="pebble"] {
   --ydd-dbg-fallback:
     radial-gradient(40% 45% at 50% 60%, #262628 0%, rgba(38, 38, 40, 0) 75%),
     linear-gradient(180deg, #212122 0%, #1b1b1c 100%);
@@ -87,7 +94,8 @@ body[data-dynamic-bg="pebble"] {
 }
 
 html[data-dynamic-bg-preload="prism"],
-body[data-dynamic-bg="prism"] {
+body[data-dynamic-bg="prism"],
+.ydd-dbg-thumb[data-preset="prism"] {
   --ydd-dbg-fallback:
     radial-gradient(40% 50% at 52% 85%, #1a0c14 0%, rgba(26, 12, 20, 0) 70%),
     linear-gradient(180deg, #060607 0%, #030304 100%);
@@ -151,6 +159,21 @@ html.disable-animations #ydd-dynamic-bg {
   background-position: center;
   transition: border-color 0.2s ease, transform 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+.ydd-dbg-thumb[data-preset] {
+  background-color: var(--ydd-dbg-base, #111111);
+  background-image: var(--ydd-dbg-fallback);
+}
+
+.ydd-dbg-thumb img {
+  animation: ydd-dbg-thumb-in 0.3s ease both;
+}
+
+@keyframes ydd-dbg-thumb-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .ydd-dbg-thumb canvas,
