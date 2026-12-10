@@ -83,6 +83,11 @@ function FirstChild({ host, kind, children }: { host: HTMLElement; kind: Surface
   return createPortal(children, host)
 }
 
+// A dark card's rim line. The kit draws it at 45% white, which next to the buttons' soft rim reads
+// as a drawn outline around each widget; this keeps the line but as faint as the buttons' own.
+// (A constant: GlassCard memoises on the object's identity.)
+const CARD_OPTICS = { dark: { borderAlpha: 0.14 } }
+
 export function SurfaceGlass({ surface, look }: { surface: Surface; look: Look }) {
   const { el, options } = surface
   const tinted = look.material === 'tinted'
@@ -98,6 +103,7 @@ export function SurfaceGlass({ surface, look }: { surface: Surface; look: Look }
           live={look.live}
           tint={options.tint}
           blur={options.blur}
+          optics={CARD_OPTICS}
           className="pointer-events-none absolute inset-0 z-[-1] rounded-[inherit]"
           style={tinted ? { backgroundColor: 'var(--lg-fill)' } : undefined}
         />
