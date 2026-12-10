@@ -112,7 +112,7 @@ export class CommandPalette {
       {
         id: "glow-effect",
         name: "Toggle Glow Effect",
-        icon: "✨",
+        icon: "💡",
         shortcut: "",
         action: () => {
           if (state.get("disableAnimations") === true) return;
@@ -175,6 +175,20 @@ export class CommandPalette {
         icon: "✏️",
         shortcut: () => this.getShortcutLabel("showEditableText"),
         action: () => this.toggleBooleanState("showEditableText", true),
+      },
+      {
+        id: "ai-tools-visibility",
+        name: "Show / Hide AI Tools & Socials Button",
+        icon: "💬",
+        shortcut: "",
+        action: () => this.toggleBooleanState("showAiTools", false),
+      },
+      {
+        id: "apps-edit",
+        name: "Edit Apps Launcher (Add, Hide, Reorder Links)",
+        icon: "✏️",
+        shortcut: "",
+        action: () => window.YD_Apps?.openEditor?.(),
       },
       {
         id: "check-updates",
@@ -243,7 +257,7 @@ export class CommandPalette {
       {
         id: "transparency",
         name: "Toggle Transparency Effect (Glassmorphism)",
-        icon: "🔮",
+        icon: "🪟",
         shortcut: "",
         action: () => {
           state.set("transparencyActive", !state.get("transparencyActive"));
@@ -688,7 +702,7 @@ export class CommandPalette {
     const placeholders = {
       main: "Type a command or search... (Esc to close)",
       search: "Choose a search engine or platform... (Backspace to go back)",
-      apps: "Search Google Apps... (Backspace to go back)",
+      apps: "Search Apps... (Backspace to go back)",
       ai: "Search AI Tools... (Backspace to go back)",
       socials: "Search Social Links... (Backspace to go back)",
     };

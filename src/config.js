@@ -31,7 +31,7 @@ export const CONFIG = {
       items: [],
       failures: [],
     },
-    showAiTools: true,
+    showAiTools: false, // Fork default: off until enabled in Settings > Extras.
     showEditableText: true,
     disableAnimations: false,
     disableAnimationsToggleCount: 0,

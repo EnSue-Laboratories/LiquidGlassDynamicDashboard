@@ -349,7 +349,7 @@ export function sanitizeHiddenApps(value) {
   Object.entries(value).forEach(([id, hidden]) => {
     if (
       hidden === true &&
-      /^(?:app-default-|custom-app-)[a-z0-9-]+$/i.test(id)
+      /^(?:(?:app-default-|custom-app-)[a-z0-9-]+|app-divider)$/i.test(id)
     ) {
       sanitized[id] = true;
     }

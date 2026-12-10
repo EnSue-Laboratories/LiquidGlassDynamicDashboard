@@ -36,7 +36,7 @@ import {
 const KEY_LABELS = Object.freeze({
   todo: "Toggle To-Do",
   ai: "Toggle AI Tools",
-  apps: "Toggle Google Apps",
+  apps: "Toggle Apps Launcher",
   settings: "Toggle Full Settings",
   miniSettings: "Toggle Mini Settings",
   search: "Focus On Search",
@@ -1315,13 +1315,13 @@ export class FullSettingsModal {
           todoToggle.wrapper,
         ),
         this._row(
-          "Hide Google Apps",
-          "Hide the Google Apps button.",
+          "Hide Apps Launcher",
+          "Hide the top-right apps grid button.",
           appsToggle.wrapper,
         ),
         this._row(
           "Hide AI Tools & Socials",
-          "Hide the AI Tools & Socials button.",
+          "Hide the bottom-left button for AI tools and social links. Switch off to show it.",
           aiToggle.wrapper,
         ),
         this._row(
@@ -3576,7 +3576,7 @@ export class FullSettingsModal {
 
     const labels = {
       ai: "AI Tools & Socials",
-      apps: "Google Apps",
+      apps: "Apps Launcher",
       shortcuts: "Shortcuts",
       searchOpen: "Search Open Button",
       news: "News Stories",

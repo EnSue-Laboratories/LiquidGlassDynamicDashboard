@@ -177,18 +177,24 @@
         height="24"
         viewBox="0 0 24 24"
         fill="none"
+        stroke="currentColor"
         xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
       >
         <path
-          d="M10 7L9.48415 8.39405C8.80774 10.222 8.46953 11.136 7.80278 11.8028C7.13603 12.4695 6.22204 12.8077 4.39405 13.4842L3 14L4.39405 14.5158C6.22204 15.1923 7.13603 15.5305 7.80278 16.1972C8.46953 16.864 8.80774 17.778 9.48415 19.6059L10 21L10.5158 19.6059C11.1923 17.778 11.5305 16.864 12.1972 16.1972C12.864 15.5305 13.778 15.1923 15.6059 14.5158L17 14L15.6059 13.4842C13.778 12.8077 12.864 12.4695 12.1972 11.8028C11.5305 11.136 11.1923 10.222 10.5158 8.39405L10 7Z"
+          d="M8.5 19H8C4 19 2 18 2 13V8C2 4 4 2 8 2H16C20 2 22 4 22 8V13C22 17 20 19 16 19H15.5C15.19 19 14.89 19.15 14.7 19.4L13.2 21.4C12.54 22.28 11.46 22.28 10.8 21.4L9.3 19.4C9.14 19.18 8.77 19 8.5 19Z"
           stroke="currentColor"
           stroke-width="1.5"
+          stroke-miterlimit="10"
+          stroke-linecap="round"
           stroke-linejoin="round"
         />
         <path
-          d="M18 3L17.7789 3.59745C17.489 4.38087 17.3441 4.77259 17.0583 5.05833C16.7726 5.34408 16.3809 5.48903 15.5975 5.77892L15 6L15.5975 6.22108C16.3809 6.51097 16.7726 6.65592 17.0583 6.94167C17.3441 7.22741 17.489 7.61913 17.7789 8.40255L18 9L18.2211 8.40255C18.511 7.61913 18.6559 7.22741 18.9417 6.94166C19.2274 6.65592 19.6191 6.51097 20.4025 6.22108L21 6L20.4025 5.77892C19.6191 5.48903 19.2274 5.34408 18.9417 5.05833C18.6559 4.77259 18.511 4.38087 18.2211 3.59745L18 3Z"
+          opacity="0.4"
+          d="M7.99 10.5H8M11.995 10.5H12.005M15.99 10.5H16"
           stroke="currentColor"
-          stroke-width="1.5"
+          stroke-width="2"
+          stroke-linecap="round"
           stroke-linejoin="round"
         />
       </svg>
@@ -207,7 +213,7 @@
     </button>
 
     <button id="apps-toggle-button" class="corner-button top-right"
-      aria-label="Open Google Apps" aria-controls="apps-popup"
+      aria-label="Open apps launcher" aria-controls="apps-popup"
       aria-expanded="false">
       <span class="icon-grid">
         <svg
@@ -370,12 +376,13 @@
 
     <div id="apps-popup" class="popup-container" role="dialog"
       aria-labelledby="apps-popup-title" aria-hidden="true">
-      <h2 id="apps-popup-title" class="visually-hidden">Google Apps</h2>
+      <h2 id="apps-popup-title" class="visually-hidden">Apps</h2>
       <div id="apps-grid"></div>
       <div class="apps-footer">
         <button id="apps-edit-button"
           class="tool-edit-button apps-footer-action" type="button"
-          aria-label="Edit apps" aria-pressed="false">
+          aria-label="Edit apps" aria-pressed="false"
+          title="Add, hide, rename or reorder apps">
           <svg class="icon-pencil" stroke="currentColor" width="24" height="24"
             viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true">
@@ -399,8 +406,9 @@
             <circle cx="12" cy="12" r="10" opacity="0.55"></circle>
             <polyline points="7.5 12.2 10.5 15 16.5 9"></polyline>
           </svg>
+          <span class="apps-edit-label" aria-hidden="true">Edit</span>
         </button>
-        <span class="apps-footer-label">Drag and drop to rearrange apps</span>
+        <span class="apps-footer-label">Drag to reorder</span>
         <div class="apps-footer-actions">
           <button id="apps-more-button"
             class="tool-edit-button apps-footer-action hidden" type="button"
@@ -427,6 +435,17 @@
                   <rect width="24" height="24" fill="currentColor" />
                 </clipPath>
               </defs>
+            </svg>
+          </button>
+          <button id="apps-reset-button"
+            class="tool-edit-button apps-footer-action hidden" type="button"
+            aria-label="Reset apps to default" title="Reset apps to default">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
             </svg>
           </button>
           <button id="apps-add-button"
