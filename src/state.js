@@ -19,6 +19,7 @@ import {
   sanitizeCustomTools,
   sanitizeGoogleAppOverrides,
   sanitizeHiddenApps,
+  sanitizeNoteText,
   sanitizeSavedThemes,
   sanitizeShortcuts,
 } from "./validators.js";
@@ -217,6 +218,7 @@ class StateManager {
       return normalizeStoredThemeColor(key, value);
     }
     if (key === "userShortcuts") return sanitizeShortcuts(value);
+    if (key === "notepadText") return sanitizeNoteText(value);
     if (key === "customAiTools") return sanitizeCustomTools(value, "ai");
     if (key === "customApps") return sanitizeCustomApps(value);
     if (key === "googleAppOverrides") return sanitizeGoogleAppOverrides(value);
