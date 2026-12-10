@@ -129,7 +129,7 @@ export const CONFIG = {
     dynamicBgQuality: "balanced",
     dynamicBgAccent: "auto",
     dynamicBgFrame: "#1e1e1e",
-    dynamicBgEdge: 100,
+    dynamicBgEdge: 0,
     // A stored wallpaper (upload or Picsum) can be kept but not shown, e.g.
     // while a dynamic background is active. Removing it is a separate action.
     wallpaperHidden: false,

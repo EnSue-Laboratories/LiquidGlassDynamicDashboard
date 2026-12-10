@@ -207,7 +207,7 @@ export function buildDynamicBackgroundSection(modal) {
     quality.value = state.get("dynamicBgQuality") || "balanced";
     accent.value = state.get("dynamicBgAccent") || "auto";
     frame.value = state.get("dynamicBgFrame") || "#1e1e1e";
-    edge.value = String(state.get("dynamicBgEdge") ?? 100);
+    edge.value = String(state.get("dynamicBgEdge") ?? 0);
     const off = !selected;
     const rows = [motionRow, speedRow, accentRow, frameRow, edgeRow, qualityRow];
     rows.forEach((row) => {
