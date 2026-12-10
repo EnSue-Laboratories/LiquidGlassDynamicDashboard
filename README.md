@@ -235,6 +235,16 @@ If your Theme, Location, or Notepad resets every time you close the browser:
 4.  Browse and select the `.xpi` file you downloaded.
 5.  **Done!** Open a new tab to see your new dashboard.
 
+#### 🧊 Build from source (liquid glass)
+
+The dashboard's widgets, corner buttons and shortcuts are drawn as real liquid glass by a small bundled island (`glass/`, see [glass/README.md](glass/README.md)). It needs one build step; the rest of the dashboard stays plain HTML, CSS and JavaScript.
+
+1.  Install [Node.js](https://nodejs.org/) 22.12 or newer (or 20.19+), then run `npm install` and `npm run build` in the repository.
+2.  Load the **`dist/`** folder with **Load Unpacked** (as above). Load `dist/`, not the repository root: the root still runs, but with the plain CSS look and no glass.
+3.  For Firefox, `npm run build:firefox` writes `build/firefox/` with `firefox-manifest.json` as its `manifest.json`; load it from `about:debugging` → **Load Temporary Add-on…**.
+
+To check a change in a browser tab without installing, serve the build: `python3 -m http.server 4311 --directory dist`, then open `http://127.0.0.1:4311/`.
+
 ---
 
 ## 📄 License
@@ -281,6 +291,7 @@ Feel free to check the [issues page](https://github.com/xtditom/YourDynamicDashb
 
 * **Inspiration:** A huge thanks to **XengShi** for their project, **[MaterialYouNewTab](https://github.com/prem-k-r/MaterialYouNewTab)**, which served as a major inspiration. (Currently maintained by _Prem Kumar_ & _Itz-RJ_)
 * **AI Assistance:** Developed with help from **Google's Gemini & OpenAI's ChatGPT**.
+* **Liquid glass:** [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) by Bilal Abdullah Gürşen (MIT), vendored unchanged in `glass/src/components/liquid-glass/`.
 
 ---
 
