@@ -18,6 +18,7 @@ import {
   NEWS_HEADLINE_OPACITIES,
   NEWS_PROVIDERS,
   NEWS_REFRESH_INTERVALS,
+  SEARCH_SUGGESTIONS_ENABLED,
 } from "../config.js";
 import {
   getBindableKey,
@@ -890,14 +891,17 @@ export class FullSettingsModal {
       proxyControl,
     );
     this.els.fsSearchSuggestionProxyRow = proxyRow;
-    pane.appendChild(this._section(searchSectionTitle, [
+    // Built either way (other code syncs these controls); shown only when
+    // the feature is on.
+    const searchSection = this._section(searchSectionTitle, [
       this._row(
         searchLabel,
         "Choose local history only or add online autocomplete.",
         suggestionModeSelect,
       ),
       proxyRow,
-    ]));
+    ]);
+    if (SEARCH_SUGGESTIONS_ENABLED) pane.appendChild(searchSection);
 
     return pane;
   }
