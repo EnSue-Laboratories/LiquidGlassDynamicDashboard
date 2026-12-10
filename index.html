@@ -11,7 +11,13 @@
     <title>New Tab</title>
 
     <script src="src/theme-init.js"></script>
-    <link rel="icon" type="image/png" href="assets/icons/icon32.png" />
+    <link rel="icon" type="image/png" href="assets/icons/ego-tab-light.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="assets/icons/ego-tab-dark.png"
+      media="(prefers-color-scheme: dark)"
+    />
     <link rel="stylesheet" href="css/main.css" />
   </head>
   <!-- Dashboard interface -->
@@ -20,6 +26,7 @@
     <div id="sample-dark-background" aria-hidden="true">
       <canvas id="sample-dark-signal-canvas"></canvas>
     </div>
+    <canvas id="ydd-dynamic-bg" aria-hidden="true"></canvas>
     <!-- Welcome modal -->
     <div
       id="welcome-modal-overlay"
@@ -791,6 +798,9 @@
                 aria-label="Upload custom background">Upload</button>
               <input type="file" id="bg-file-input" accept="image/*"
                 class="hidden" aria-label="Choose background image" />
+              <button id="show-saved-bg-button" class="settings-button hidden"
+                title="Show your saved wallpaper again"
+                aria-label="Show saved wallpaper">Show</button>
               <button id="remove-bg-button" class="settings-button hidden"
                 aria-label="Remove custom background">Remove</button>
             </div>
@@ -826,6 +836,16 @@
                 title="Freeze random background"
                 aria-label="Freeze random background">Freeze</button>
             </div>
+          </div>
+          <div class="setting-row" id="dynamic-bg-row">
+            <div class="label">
+              <span>Dynamic BG</span><small>Animated 3D scene behind your dashboard.</small>
+            </div>
+            <select id="dynamic-bg-select" class="settings-dropdown"
+              aria-label="Choose dynamic background"
+              style="padding: 5px; border-radius: 5px; background: var(--bg-interactive); color: var(--text-primary); border: none;">
+              <option value="">Off</option>
+            </select>
           </div>
           <div class="setting-row">
             <div class="label">

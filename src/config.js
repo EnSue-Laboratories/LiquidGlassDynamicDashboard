@@ -4,7 +4,8 @@ export const CONFIG = {
     clockFormat: "12",
     clockType: "digital",
     tempUnit: "metric",
-    widgetControl: "all",
+    // Fork default: search and quote, weather hidden until switched on.
+    widgetControl: "search-quote",
     showTodo: true,
     showApps: true,
     shortcutsPosition: "bottom",
@@ -89,9 +90,22 @@ export const CONFIG = {
     darkSignalBackgroundActive: true,
     darkSignalBackgroundEverActivated: false,
     darkSignalBackgroundHintCount: 0,
+    dynamicBgPreset: "bronze",
+    dynamicBgMotion: true,
+    dynamicBgSpeed: "normal",
+    // Background brightness, -60..100 (0 = as designed). Applies to the
+    // dynamic background and to a shown wallpaper, never to content.
+    backgroundBrightness: 0,
+    dynamicBgQuality: "balanced",
+    dynamicBgAccent: "auto",
+    dynamicBgFrame: "#1e1e1e",
+    dynamicBgEdge: 0,
+    // A stored wallpaper (upload or Picsum) can be kept but not shown, e.g.
+    // while a dynamic background is active. Removing it is a separate action.
+    wallpaperHidden: false,
     transparencyActive: true,
     grayscaleActive: true,
-    normalThemeId: "default-dark",
+    normalThemeId: "graphite",
     linkTargets: {
       ai: "_blank",
       apps: "_blank",
@@ -113,6 +127,43 @@ export const CONFIG = {
     social: "assets/socials/",
   },
 };
+
+// Dynamic background options
+// Fresh installs start on the Graphite theme with the Terrace dynamic
+// background; src/theme-init.js pins existing users to their previous look.
+export const DYNAMIC_BG_SPEEDS = Object.freeze({
+  calm: 0.55,
+  normal: 1,
+  lively: 1.6,
+});
+export const BACKGROUND_BRIGHTNESS_RANGE = Object.freeze({ min: -60, max: 100 });
+// Accent colours (linear RGB). "auto" keeps each scene's own palette.
+export const DYNAMIC_BG_ACCENTS = Object.freeze({
+  auto: null,
+  graphite: Object.freeze([0.62, 0.66, 0.72]),
+  champagne: Object.freeze([1.0, 0.72, 0.42]),
+  ember: Object.freeze([1.0, 0.30, 0.08]),
+  violet: Object.freeze([0.55, 0.25, 1.0]),
+  cobalt: Object.freeze([0.12, 0.38, 1.0]),
+  jade: Object.freeze([0.10, 0.85, 0.55]),
+});
+// Ground colour options: the browser frame the page should blend into.
+// #1e1e1e is sampled from Ego Lite's window frame and tab strip.
+export const DYNAMIC_BG_FRAMES = Object.freeze([
+  "#1e1e1e",
+  "#232323",
+  "#1a1a1a",
+  "#141414",
+  "#0a0a0a",
+]);
+// Edge blend strength (%) toward the frame colour along the viewport edges.
+export const DYNAMIC_BG_EDGES = Object.freeze([0, 50, 100]);
+// pixelBudget caps the internal render size; fps caps the frame rate.
+export const DYNAMIC_BG_QUALITIES = Object.freeze({
+  eco: Object.freeze({ pixelBudget: 1_000_000, maxScale: 1, fps: 30 }),
+  balanced: Object.freeze({ pixelBudget: 1_800_000, maxScale: 1, fps: 60 }),
+  high: Object.freeze({ pixelBudget: 4_200_000, maxScale: 2, fps: 60 }),
+});
 
 // Font options
 export const FONT_OPTIONS = Object.freeze([

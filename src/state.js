@@ -11,6 +11,8 @@ import {
   SEARCH_SUGGESTION_MODES,
 } from "./config.js";
 import {
+  DYNAMIC_BG_SETTING_KEYS,
+  normalizeDynamicBackgroundSetting,
   normalizeStoredBackgroundUrl,
   normalizeStoredImageDataUrl,
   normalizeStoredThemeColor,
@@ -212,6 +214,9 @@ class StateManager {
     }
     if (["randomBgCurrentPreview", "randomBgNextPreview"].includes(key)) {
       return normalizeStoredImageDataUrl(value);
+    }
+    if (DYNAMIC_BG_SETTING_KEYS.includes(key)) {
+      return normalizeDynamicBackgroundSetting(key, value);
     }
     if (key === "userSavedThemes") return sanitizeSavedThemes(value);
     if (key.startsWith("custom---")) {

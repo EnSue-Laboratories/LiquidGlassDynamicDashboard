@@ -1,3 +1,13 @@
+import {
+  BACKGROUND_BRIGHTNESS_RANGE,
+  DYNAMIC_BG_ACCENTS,
+  DYNAMIC_BG_EDGES,
+  DYNAMIC_BG_FRAMES,
+  DYNAMIC_BG_QUALITIES,
+  DYNAMIC_BG_SPEEDS,
+} from "./config.js";
+import { PRESET_IDS } from "./modules/dynamicBackground/presets/index.js";
+
 // Validation limits
 export const MAX_SHORTCUTS = 20;
 export const MIN_SHORTCUTS = 5;
@@ -16,6 +26,57 @@ export const MAX_CUSTOM_APPS = 20;
 export const MAX_CUSTOM_APP_NAME_LENGTH = 35;
 export const MAX_CUSTOM_APP_URL_LENGTH = 2048;
 export const MAX_NOTE_LENGTH = 100_000;
+
+// Dynamic background validation
+export function normalizeDynamicBackgroundSetting(key, value) {
+  if (key === "dynamicBgPreset") {
+    if (value === "" || PRESET_IDS.includes(value)) return value;
+    throw new TypeError("Invalid dynamic background preset");
+  }
+  if (key === "dynamicBgMotion") {
+    if (typeof value === "boolean") return value;
+    throw new TypeError("Invalid dynamic background motion");
+  }
+  if (key === "dynamicBgSpeed") {
+    if (Object.hasOwn(DYNAMIC_BG_SPEEDS, value)) return value;
+    throw new TypeError("Invalid dynamic background speed");
+  }
+  if (key === "backgroundBrightness") {
+    const level = Number(value);
+    const { min, max } = BACKGROUND_BRIGHTNESS_RANGE;
+    if (Number.isInteger(level) && level >= min && level <= max) return level;
+    throw new TypeError("Invalid background brightness");
+  }
+  if (key === "dynamicBgEdge") {
+    const edge = Number(value);
+    if (DYNAMIC_BG_EDGES.includes(edge)) return edge;
+    throw new TypeError("Invalid dynamic background edge blend");
+  }
+  if (key === "dynamicBgFrame") {
+    if (DYNAMIC_BG_FRAMES.includes(value)) return value;
+    throw new TypeError("Invalid dynamic background frame colour");
+  }
+  if (key === "dynamicBgAccent") {
+    if (Object.hasOwn(DYNAMIC_BG_ACCENTS, value)) return value;
+    throw new TypeError("Invalid dynamic background accent");
+  }
+  if (key === "dynamicBgQuality") {
+    if (Object.hasOwn(DYNAMIC_BG_QUALITIES, value)) return value;
+    throw new TypeError("Invalid dynamic background quality");
+  }
+  return value;
+}
+
+export const DYNAMIC_BG_SETTING_KEYS = Object.freeze([
+  "dynamicBgPreset",
+  "dynamicBgMotion",
+  "dynamicBgSpeed",
+  "backgroundBrightness",
+  "dynamicBgQuality",
+  "dynamicBgAccent",
+  "dynamicBgFrame",
+  "dynamicBgEdge",
+]);
 
 // Theme value validation
 export const THEME_COLOR_KEYS = Object.freeze([

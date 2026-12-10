@@ -395,6 +395,39 @@ body[data-theme-id="default-dark"][data-theme="dark"]:not(.has-custom-bg) {
   --switch-active-bg: #000000;
 }
 
+/* Graphite (Ego browser palette): neutral charcoal, hairline borders,
+   soft grey text. Values sampled from Ego Lite's own chrome. */
+body[data-theme-id="graphite"][data-theme="dark"]:not(.has-custom-bg) {
+  --bg-interactive: #363636;
+  --bg-interactive-hover: #414141;
+  --bg-hover-translucent: rgba(255, 255, 255, 0.06);
+  --border-color: #3a3a3a;
+  --switch-bg: #3a3a3a;
+  --switch-border: #585858;
+  --switch-thumb: #e7e0e8;
+  --switch-active-bg: #6e6c6f;
+  --form-control-bg: #2f2f2f;
+  --form-control-text: #e7e0e8;
+  --form-control-placeholder: #8d8d8d;
+  --form-control-border: #454545;
+  --widget-bg: rgba(39, 39, 39, 0.55);
+  --widget-border: rgba(255, 255, 255, 0.07);
+}
+
+body[data-theme-id="graphite"][data-theme="light"]:not(.has-custom-bg) {
+  --bg-interactive: #e2e2e2;
+  --bg-interactive-hover: #d6d6d6;
+  --border-color: #cfcfcf;
+  --switch-bg: #8a8a8a;
+  --switch-border: #5a5a5a;
+  --switch-thumb: #ffffff;
+  --switch-active-bg: #2b2b2b;
+  --form-control-bg: #f6f6f6;
+  --form-control-text: #1f1f1f;
+  --form-control-placeholder: #6b6b6b;
+  --form-control-border: #bdbdbd;
+}
+
 /* Gradient surface overrides */
 body.gradient-mode-active .widget-container {
   background-color: var(--widget-bg);

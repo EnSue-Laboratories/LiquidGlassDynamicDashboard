@@ -19,6 +19,40 @@ try {
     document.documentElement.classList.add("zen-mode-preload");
   }
 
+  // Install defaults: fresh installs open on the Graphite theme with the
+  // Carbon dynamic background; existing installs keep their previous look.
+  var hasExistingYddData = false;
+  for (var keyIndex = 0; keyIndex < localStorage.length; keyIndex += 1) {
+    var storedKey = localStorage.key(keyIndex) || "";
+    if (
+      storedKey.indexOf("ydd_state_version:") === 0 ||
+      storedKey.indexOf("welcomeShown_") === 0 ||
+      [
+        "darkMode",
+        "normalThemeId",
+        "gradientModeActive",
+        "backgroundImage",
+        "glowDefaultOffMigrated",
+        "keyMap",
+        "todos",
+        "userShortcuts",
+        "ydd_daily_greeting",
+      ].indexOf(storedKey) !== -1
+    ) {
+      hasExistingYddData = true;
+      break;
+    }
+  }
+  if (localStorage.getItem("dynamicBgPreset") === null) {
+    localStorage.setItem(
+      "dynamicBgPreset",
+      hasExistingYddData ? '""' : '"bronze"',
+    );
+    if (hasExistingYddData && localStorage.getItem("normalThemeId") === null) {
+      localStorage.setItem("normalThemeId", '"default-dark"');
+    }
+  }
+
   // Theme color fallbacks
   var THEME_COLORS = {
     "default-light": "#c3c3c3",
@@ -31,6 +65,7 @@ try {
     "theme-6": "#0A043C",
     "theme-7": "#0f0f15",
     "theme-8": "#ded6ff",
+    "graphite": "#1e1e1e",
   };
 
   var THEME_DARK_COLORS = {
@@ -45,11 +80,12 @@ try {
     "theme-2": "#e7f3d0",
     "theme-6": "#d8f7f7",
     "theme-7": "#d9e2c5",
+    "graphite": "#e8e8e8",
   };
 
   var dm = localStorage.getItem("darkMode");
   var gm = localStorage.getItem("gradientModeActive");
-  var thId = (localStorage.getItem("normalThemeId") || '"default-dark"')
+  var thId = (localStorage.getItem("normalThemeId") || '"graphite"')
     .replace(/^"|"$/g, "");
 
   if (gm !== "true" && (dm === null || dm === "true")) {
@@ -335,6 +371,16 @@ try {
   }
 
   var hasIdbBg = localStorage.getItem("has_idb_bg") === "true";
+  // A saved wallpaper can be kept but hidden (a dynamic background is
+  // showing); then nothing below preloads it.
+  if (localStorage.getItem("wallpaperHidden") === "true") {
+    imgUrl = null;
+    hasIdbBg = false;
+    bgMode = null;
+    preloadBackgroundEnabled = false;
+    var hiddenRemote = document.getElementById("ydd-remote-background");
+    if (hiddenRemote) hiddenRemote.remove();
+  }
   if (imgUrl || hasIdbBg) {
     document.documentElement.classList.add("ydd-custom-bg-pending");
   }
@@ -350,6 +396,88 @@ try {
     preloader.textContent = "body { background-color: " + pColor +
       " !important; background-image: none !important; transition: none !important; }";
     document.head.appendChild(preloader);
+  }
+
+  // Background brightness (one setting for the dynamic background and a
+  // shown wallpaper). Older builds stored a "Dim" percentage: carry it over.
+  var legacyDim = localStorage.getItem("dynamicBgDim");
+  if (legacyDim !== null) {
+    if (localStorage.getItem("backgroundBrightness") === null) {
+      var legacyLevel = -Math.round(readStoredNumber(legacyDim, 0));
+      if (legacyLevel >= -60 && legacyLevel <= 0) {
+        localStorage.setItem("backgroundBrightness", String(legacyLevel));
+      }
+    }
+    localStorage.removeItem("dynamicBgDim");
+    localStorage.removeItem("ydd_state_version:dynamicBgDim");
+  }
+  var bgLevel = Math.round(
+    readStoredNumber(localStorage.getItem("backgroundBrightness"), 0),
+  );
+  if (!(bgLevel >= -60 && bgLevel <= 100)) bgLevel = 0;
+  if (bgLevel !== 0 && (imgUrl || hasIdbBg)) {
+    // Same mapping as wallpaperBrightness() in dynamicBackground/index.js.
+    document.documentElement.style.setProperty(
+      "--bg-brightness",
+      String(bgLevel < 0 ? 1 + bgLevel / 100 : 1 + bgLevel / 200),
+    );
+  }
+
+  // Dynamic background preload: paint the preset's static fallback on first
+  // paint so the canvas can cross-fade in without a flash of the old theme.
+  var DYNAMIC_BG_IDS = ["bronze", "trail", "seam"];
+  var dynamicBgFrame = readStoredString(
+    localStorage.getItem("dynamicBgFrame"),
+    "#1e1e1e",
+  );
+  if (!/^#[0-9a-f]{6}$/i.test(dynamicBgFrame)) dynamicBgFrame = "#1e1e1e";
+  var dynamicBgPreset = readStoredString(
+    localStorage.getItem("dynamicBgPreset"),
+    "",
+  );
+  // A stored scene that no longer ships falls back to the default one.
+  if (dynamicBgPreset && DYNAMIC_BG_IDS.indexOf(dynamicBgPreset) === -1) {
+    dynamicBgPreset = "bronze";
+    localStorage.setItem("dynamicBgPreset", '"bronze"');
+  }
+  if (
+    DYNAMIC_BG_IDS.indexOf(dynamicBgPreset) !== -1 &&
+    gm !== "true" &&
+    (dm === null || dm === "true") &&
+    !imgUrl &&
+    !hasIdbBg &&
+    bgMode !== '"random"' &&
+    bgMode !== '"freeze"' &&
+    localStorage.getItem("autoTheme") !== "true"
+  ) {
+    document.documentElement.setAttribute(
+      "data-dynamic-bg-preload",
+      dynamicBgPreset,
+    );
+    document.documentElement.style.setProperty(
+      "--ydd-dbg-frame",
+      dynamicBgFrame,
+    );
+    document.documentElement.style.backgroundColor = "#0b0b0b";
+    // Same mapping as backgroundShade() in dynamicBackground/index.js.
+    if (bgLevel < 0) {
+      document.documentElement.style.setProperty(
+        "--ydd-dbg-shade",
+        "rgba(0, 0, 0, " + (-bgLevel / 100) + ")",
+      );
+    } else if (bgLevel > 0) {
+      var frameRgb = [1, 3, 5].map(function (i) {
+        return Math.min(
+          255,
+          Math.round(parseInt(dynamicBgFrame.slice(i, i + 2), 16) * 1.5),
+        );
+      });
+      document.documentElement.style.setProperty(
+        "--ydd-dbg-shade",
+        "rgba(" + frameRgb.join(", ") + ", " + Math.min(0.85, (bgLevel / 100) * 0.85) +
+          ")",
+      );
+    }
   }
 
   // IndexedDB background preload
