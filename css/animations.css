@@ -106,12 +106,6 @@ html.disable-animations *::after {
   scroll-behavior: auto !important;
 }
 
-/* Animation-disabled visibility */
-html.disable-animations #pinned-note-widget:not(.hidden) {
-  opacity: 1 !important;
-  transform: none !important;
-}
-
 /* Feedback animations */
 @keyframes ydd-tremble {
   0%,

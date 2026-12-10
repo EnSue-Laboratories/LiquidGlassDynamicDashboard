@@ -5,7 +5,6 @@ import { MAX_NOTE_LENGTH, sanitizeNoteText } from "../validators.js";
 const NOTE_KEY = "notepadText";
 const VISIBILITY_KEY = "showTodo";
 const SAVE_DELAY_MS = 400;
-const PREVIEW_MAX_CHARS = 600;
 const NEAR_CAP_RATIO = 0.9;
 
 // Legacy to-do seed tasks, used only to recognise untouched defaults.
@@ -70,9 +69,6 @@ export class NotepadManager {
       popup: document.getElementById("todo-popup"),
       text: document.getElementById("notepad-text"),
       status: document.getElementById("notepad-status"),
-      card: document.getElementById("pinned-note-widget"),
-      cardOpen: document.getElementById("pinned-note-open"),
-      cardText: document.getElementById("pinned-note-text"),
     };
     this.saveTimer = null;
     this.dirty = false;
@@ -92,11 +88,6 @@ export class NotepadManager {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       this.toggle();
-    });
-
-    this.els.cardOpen?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      this.open();
     });
 
     document.addEventListener("click", (e) => {
@@ -205,7 +196,6 @@ export class NotepadManager {
     if (!this.dirty || this.saveFailed) return;
     if (state.set(NOTE_KEY, this.els.text.value)) {
       this.dirty = false;
-      this.renderPreview();
     } else {
       // Keep the text on screen; retry on the next keystroke.
       this.saveFailed = true;
@@ -223,7 +213,6 @@ export class NotepadManager {
     const { text } = this.els;
     if (value === text.value) {
       this.dirty = false;
-      this.renderPreview();
       return;
     }
     // Unsaved local typing wins; it is written on the next save.
@@ -240,7 +229,6 @@ export class NotepadManager {
       );
     }
     text.scrollTop = scrollTop;
-    this.renderPreview();
     this.updateStatus();
   }
 
@@ -267,23 +255,10 @@ export class NotepadManager {
     );
   }
 
-  // Dashboard preview card
-  renderPreview() {
-    const { card, cardText } = this.els;
-    if (!card || !cardText) return;
-    const preview = this.readStored().trim().slice(0, PREVIEW_MAX_CHARS);
-    const show = this.isEnabled() && preview !== "";
-    card.classList.toggle("hidden", !show);
-    if (show && cardText.textContent !== preview) {
-      cardText.textContent = preview;
-    }
-  }
-
   updateVisibility() {
     const enabled = this.isEnabled();
     this.els.btn.classList.toggle("hidden", !enabled);
     if (!enabled && this.isOpen()) this.close();
-    this.renderPreview();
   }
 }
 // [src/modules/notepad.js] YourDynamicDashboard V3.0.0 (Ditom Baroi Antu - 2025-26)
