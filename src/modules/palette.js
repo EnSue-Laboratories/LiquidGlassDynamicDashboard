@@ -112,7 +112,7 @@ export class CommandPalette {
       {
         id: "glow-effect",
         name: "Toggle Glow Effect",
-        icon: "✨",
+        icon: "💡",
         shortcut: "",
         action: () => {
           if (state.get("disableAnimations") === true) return;
@@ -250,7 +250,7 @@ export class CommandPalette {
       {
         id: "transparency",
         name: "Toggle Transparency Effect (Glassmorphism)",
-        icon: "🔮",
+        icon: "🪟",
         shortcut: "",
         action: () => {
           state.set("transparencyActive", !state.get("transparencyActive"));
