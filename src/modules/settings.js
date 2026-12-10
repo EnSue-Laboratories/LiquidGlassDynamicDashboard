@@ -10,6 +10,7 @@ import {
   showCustomModal,
 } from "../utils.js";
 import { secondStorage } from "../secondStorage.js";
+import { SEARCH_SUGGESTIONS_ENABLED } from "../config.js";
 import {
   clearYddLocalStorage,
   getYddStorageEntries,
@@ -1347,6 +1348,11 @@ export class SettingsManager {
     }
     if (this.els.newsEnabled) {
       this.els.newsEnabled.checked = state.get("newsEnabled") === true;
+    }
+    if (!SEARCH_SUGGESTIONS_ENABLED) {
+      // Take the row out of Mini Settings; the select stays referenced so the
+      // sync code below keeps working on it.
+      this.els.searchSuggestionMode?.closest(".setting-row")?.remove();
     }
     if (this.els.searchSuggestionMode) {
       this.els.searchSuggestionMode.value = state.get("searchSuggestionMode") ||

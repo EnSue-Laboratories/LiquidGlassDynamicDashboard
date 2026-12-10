@@ -4,6 +4,7 @@ import {
   SEARCH_PROVIDERS,
   SEARCH_SUGGESTION_MODES,
   SEARCH_SUGGESTIONS,
+  SEARCH_SUGGESTIONS_ENABLED,
 } from "../config.js";
 import {
   createHoverPauseTimer,
@@ -439,6 +440,7 @@ export class Search {
   }
 
   renderSuggestionsForCurrentInput() {
+    if (!SEARCH_SUGGESTIONS_ENABLED) return;
     const rawQuery = this.els.input.value || "";
     const mode = state.get("searchSuggestionMode") ||
       SEARCH_SUGGESTION_MODES.HISTORY_ONLY;

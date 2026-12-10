@@ -1065,6 +1065,11 @@ export const SEARCH_SUGGESTIONS = [
   "What to watch",
 ];
 
+// The dropdown of recent searches and online autocomplete under the search
+// box, and its settings. Off in this fork: the search box stays a plain box.
+// Search history itself is still recorded for the history modal.
+export const SEARCH_SUGGESTIONS_ENABLED = false;
+
 // Search suggestion modes
 export const SEARCH_SUGGESTION_MODES = Object.freeze({
   HISTORY_ONLY: "history-only",
