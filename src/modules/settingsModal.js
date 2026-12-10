@@ -1321,7 +1321,7 @@ export class FullSettingsModal {
         ),
         this._row(
           "Hide AI Tools & Socials",
-          "Hide the AI Tools & Socials button.",
+          "Hide the bottom-left button for AI tools and social links. Switch off to show it.",
           aiToggle.wrapper,
         ),
         this._row(

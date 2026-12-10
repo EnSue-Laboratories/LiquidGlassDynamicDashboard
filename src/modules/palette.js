@@ -177,6 +177,13 @@ export class CommandPalette {
         action: () => this.toggleBooleanState("showEditableText", true),
       },
       {
+        id: "ai-tools-visibility",
+        name: "Show / Hide AI Tools & Socials Button",
+        icon: "💬",
+        shortcut: "",
+        action: () => this.toggleBooleanState("showAiTools", false),
+      },
+      {
         id: "check-updates",
         name: "Check for Updates",
         icon: "🔄",

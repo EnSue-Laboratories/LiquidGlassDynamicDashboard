@@ -996,7 +996,8 @@ export class AiTools {
   }
 
   updateVisibility() {
-    const show = state.get("showAiTools");
+    const show = state.get("showAiTools") === true;
+    if (!show && this.els.popup.classList.contains("visible")) this.close();
     this.els.btn.classList.toggle("hidden", !show);
   }
 
