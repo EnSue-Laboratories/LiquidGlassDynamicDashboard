@@ -23,26 +23,8 @@ body[data-dynamic-bg] #ydd-dynamic-bg.is-visible {
 
 /* Static fallbacks: shown on first paint (theme-init sets the preload
    attribute before the body exists), while the first frame compiles, and
-   permanently if WebGL2 is unavailable or the context is lost. Every scene
-   sits on the browser frame colour (--ydd-dbg-frame, Ego's #1e1e1e by
-   default) and only hints at its lit forms, so edges always match. */
-html[data-dynamic-bg-preload="pebble"],
-body[data-dynamic-bg="pebble"],
-.ydd-dbg-thumb[data-preset="pebble"] {
-  --ydd-dbg-fallback:
-    radial-gradient(5% 8% at 28% 27%, #4b4660 0%, rgba(75, 70, 96, 0) 100%);
-}
-
-html[data-dynamic-bg-preload="terrace"],
-body[data-dynamic-bg="terrace"],
-.ydd-dbg-thumb[data-preset="terrace"] {
-  --ydd-dbg-fallback:
-    radial-gradient(30% 40% at 26% 48%, rgba(70, 76, 92, 0.55) 0%,
-      rgba(70, 76, 92, 0) 100%),
-    radial-gradient(45% 60% at 24% 50%, rgba(12, 13, 16, 0.5) 0%,
-      rgba(12, 13, 16, 0) 100%);
-}
-
+   permanently if WebGL2 is unavailable or the context is lost. Each one
+   only hints at its scene's lit forms over the same neutral near-black. */
 html[data-dynamic-bg-preload="bronze"],
 body[data-dynamic-bg="bronze"],
 .ydd-dbg-thumb[data-preset="bronze"] {
@@ -69,26 +51,7 @@ body[data-dynamic-bg="seam"],
       rgba(255, 80, 120, 0) 100%);
 }
 
-html[data-dynamic-bg-preload="ribbon"],
-body[data-dynamic-bg="ribbon"],
-.ydd-dbg-thumb[data-preset="ribbon"] {
-  --ydd-dbg-fallback:
-    radial-gradient(35% 45% at 18% 40%, rgba(220, 20, 70, 0.32) 0%,
-      rgba(220, 20, 70, 0) 100%),
-    radial-gradient(30% 40% at 30% 62%, rgba(255, 120, 30, 0.22) 0%,
-      rgba(255, 120, 30, 0) 100%);
-}
-
-html[data-dynamic-bg-preload="halo"],
-body[data-dynamic-bg="halo"],
-.ydd-dbg-thumb[data-preset="halo"] {
-  --ydd-dbg-fallback:
-    radial-gradient(closest-side at 28% 50%, rgba(0, 0, 0, 0) 78%,
-      rgba(60, 110, 255, 0.28) 88%, rgba(0, 0, 0, 0) 100%);
-}
-
-/* Scenes keep deep neutral blacks inside; only the edges ease toward the
-   browser frame colour (the canvas does the same in its shader). */
+/* Scenes sit on deep neutral blacks right up to the page edges. */
 html[data-dynamic-bg-preload] body,
 body[data-dynamic-bg] {
   background-color: var(--ydd-dbg-base, #0b0b0b);
@@ -99,17 +62,10 @@ body[data-dynamic-bg] {
       var(--ydd-dbg-shade, transparent)),
     var(--ydd-dbg-fallback);
   background-size: cover;
-  box-shadow: inset 0 0 48px 6px var(--ydd-dbg-frame, #1e1e1e);
 }
 
 html[data-dynamic-bg-preload] {
   background-color: var(--ydd-dbg-base, #0b0b0b);
-}
-
-html[data-dynamic-bg-preload="pebble"],
-body[data-dynamic-bg="pebble"],
-.ydd-dbg-thumb[data-preset="pebble"] {
-  --ydd-dbg-base: var(--ydd-dbg-frame, #1e1e1e);
 }
 
 /* The canvas owns the background: other background layers stay hidden. */

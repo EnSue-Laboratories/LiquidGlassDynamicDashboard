@@ -120,7 +120,7 @@ export const CONFIG = {
     darkSignalBackgroundActive: true,
     darkSignalBackgroundEverActivated: false,
     darkSignalBackgroundHintCount: 0,
-    dynamicBgPreset: "terrace",
+    dynamicBgPreset: "bronze",
     dynamicBgMotion: true,
     dynamicBgSpeed: "normal",
     // Background brightness, -60..100 (0 = as designed). Applies to the

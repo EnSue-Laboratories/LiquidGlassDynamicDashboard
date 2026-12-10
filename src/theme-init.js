@@ -46,7 +46,7 @@ try {
   if (localStorage.getItem("dynamicBgPreset") === null) {
     localStorage.setItem(
       "dynamicBgPreset",
-      hasExistingYddData ? '""' : '"terrace"',
+      hasExistingYddData ? '""' : '"bronze"',
     );
     if (hasExistingYddData && localStorage.getItem("normalThemeId") === null) {
       localStorage.setItem("normalThemeId", '"default-dark"');
@@ -425,15 +425,7 @@ try {
 
   // Dynamic background preload: paint the preset's static fallback on first
   // paint so the canvas can cross-fade in without a flash of the old theme.
-  var DYNAMIC_BG_IDS = [
-    "terrace",
-    "pebble",
-    "bronze",
-    "trail",
-    "seam",
-    "ribbon",
-    "halo",
-  ];
+  var DYNAMIC_BG_IDS = ["bronze", "trail", "seam"];
   var dynamicBgFrame = readStoredString(
     localStorage.getItem("dynamicBgFrame"),
     "#1e1e1e",
@@ -443,6 +435,11 @@ try {
     localStorage.getItem("dynamicBgPreset"),
     "",
   );
+  // A stored scene that no longer ships falls back to the default one.
+  if (dynamicBgPreset && DYNAMIC_BG_IDS.indexOf(dynamicBgPreset) === -1) {
+    dynamicBgPreset = "bronze";
+    localStorage.setItem("dynamicBgPreset", '"bronze"');
+  }
   if (
     DYNAMIC_BG_IDS.indexOf(dynamicBgPreset) !== -1 &&
     gm !== "true" &&
@@ -461,8 +458,7 @@ try {
       "--ydd-dbg-frame",
       dynamicBgFrame,
     );
-    document.documentElement.style.backgroundColor =
-      dynamicBgPreset === "pebble" ? dynamicBgFrame : "#0b0b0b";
+    document.documentElement.style.backgroundColor = "#0b0b0b";
     // Same mapping as backgroundShade() in dynamicBackground/index.js.
     if (bgLevel < 0) {
       document.documentElement.style.setProperty(
