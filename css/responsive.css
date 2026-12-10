@@ -116,9 +116,12 @@
 
   #apps-popup,
   #settings-popup,
-  #todo-popup,
   #ai-tools-popup {
     max-height: 42vh !important;
+  }
+  #todo-popup {
+    max-height: none !important;
+    overflow: visible !important;
   }
 
   .popup-container h2,
@@ -140,14 +143,6 @@
   .sh-clear-btn {
     padding: 0.4rem 0.6rem !important;
     font-size: 0.8rem !important;
-  }
-  #todo-input {
-    padding: 0.5rem !important;
-    font-size: 0.85rem !important;
-  }
-  .todo-item {
-    padding: 0.4rem !important;
-    font-size: 0.85rem !important;
   }
   .settings-header {
     font-size: 0.8rem !important;

@@ -246,9 +246,6 @@ export class Clock {
         "userName",
         String(newName).trim().slice(0, MAX_USER_NAME_LENGTH),
       );
-      import("../utils.js").then((utils) => {
-        utils.completeDefaultTask("dt-3");
-      });
     }
   }
 

@@ -58,8 +58,11 @@ export class KeyboardManager {
       e.preventDefault();
       this.focusSearchInput();
       return;
-    } else if (isEnabled("todo")) this.clickButton("todo-toggle-button");
-    else if (isEnabled("ai")) this.clickButton("ai-tools-toggle-button");
+    } else if (isEnabled("todo")) {
+      // Keep the shortcut key from being typed into the notepad it focuses.
+      e.preventDefault();
+      this.clickButton("todo-toggle-button");
+    } else if (isEnabled("ai")) this.clickButton("ai-tools-toggle-button");
     else if (isEnabled("apps")) this.clickButton("apps-toggle-button");
     else if (isEnabled("settings")) {
       if (this.openFullSettings()) this.recordSettingsShortcutUse("settings");

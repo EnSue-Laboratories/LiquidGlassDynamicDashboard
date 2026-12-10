@@ -62,7 +62,7 @@
           </h2>
           <p>
             <span class="ydd-welcome-silver-text">
-              YourDynamicDashboard brings your clock, tasks, weather, search,
+              YourDynamicDashboard brings your clock, notes, weather, search,
               shortcuts, apps, AI tools, news, and personalization together in
               one privacy-first new tab.
             </span>
@@ -135,19 +135,26 @@
 
     <!-- Corner controls -->
     <button id="todo-toggle-button" class="corner-button top-left"
-      aria-label="Open To-Do list" aria-controls="todo-popup"
+      aria-label="Open notepad" aria-controls="todo-popup"
       aria-expanded="false">
       <span class="icon-list">
         <svg
-          fill="currentColor"
           xmlns="http://www.w3.org/2000/svg"
-          width="22"
-          height="22"
-          viewBox="0 0 16 16"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
         >
           <path
-            d="M2 2h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm4.655 8.595a.75.75 0 0 1 0 1.06L4.03 14.28a.75.75 0 0 1-1.06 0l-1.5-1.5a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l.97.97 2.095-2.095a.75.75 0 0 1 1.06 0ZM9.75 2.5h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1 0-1.5Zm0 5h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1 0-1.5Zm0 5h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1 0-1.5Zm-7.25-9v3h3v-3Z"
+            d="M12.5 3.5h-6A2.5 2.5 0 0 0 4 6v12a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-6.5"
           />
+          <path d="M8 16.5h8" />
+          <path d="M18.3 3.2a1.8 1.8 0 0 1 2.5 2.5l-6.6 6.6-3.2.8.8-3.2z" />
         </svg>
       </span>
       <span class="icon-close">
@@ -274,19 +281,18 @@
 
     <!-- Popup panels -->
     <div id="todo-popup" class="popup-container" role="dialog"
-      aria-labelledby="todo-popup-title" aria-hidden="true">
-      <h2 id="todo-popup-title">To-Do List</h2>
-      <div id="todo-list"></div>
-      <form id="todo-add-form">
-        <input
-          type="text"
-          id="todo-input"
-          aria-label="New task"
-          placeholder="Add a new task..."
-          autocomplete="off"
-          maxlength="50"
-        /><button type="submit" id="todo-add-btn" aria-label="Add task">+</button>
-      </form>
+      aria-label="Notepad" aria-hidden="true">
+      <textarea
+        id="notepad-text"
+        class="notepad-text"
+        aria-label="Note"
+        aria-describedby="notepad-status"
+        placeholder="Write anything. It saves as you type."
+        autocomplete="off"
+        spellcheck="true"
+        maxlength="100000"
+      ></textarea>
+      <p id="notepad-status" class="notepad-status" aria-live="polite" hidden></p>
     </div>
 
     <div id="ai-tools-popup" class="popup-container" role="dialog"
@@ -933,9 +939,12 @@
         </div>
       </div>
       <div class="column-right">
-        <div id="pinned-tasks-widget" class="widget-container hidden">
-          <h3 class="pinned-title">Your Tasks</h3>
-          <ul id="pinned-tasks-list"></ul>
+        <div id="pinned-note-widget" class="widget-container hidden">
+          <button type="button" id="pinned-note-open" class="pinned-note-open"
+            title="Open notepad" aria-controls="todo-popup">
+            <span class="pinned-title">Your Note</span>
+            <span id="pinned-note-text" class="pinned-note-text"></span>
+          </button>
         </div>
         <div id="weather-widget" class="widget-container">
           <div id="weather-setup-ui" class="hidden">

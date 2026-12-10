@@ -2,7 +2,6 @@ import { state } from "../state.js";
 import { applyFontFamily, syncFontSelect } from "./fontLoader.js";
 import {
   chooseGeocodingResult,
-  completeDefaultTask,
   createHoverPauseTimer,
   getGeocodingResults,
   getIconUrl,
@@ -1110,7 +1109,6 @@ export class SettingsManager {
       hideGreetings: document.getElementById("hide-greetings-toggle"),
       dateToggle: document.getElementById("date-visibility-toggle"),
       tempUnit: document.getElementById("temp-unit-toggle"),
-      todo: document.getElementById("todo-visibility-toggle"),
       apps: document.getElementById("apps-visibility-toggle"),
       ai: document.getElementById("ai-tools-visibility-toggle"),
       shortcutsPosition: document.getElementById("shortcuts-position-select"),
@@ -1303,7 +1301,6 @@ export class SettingsManager {
     this.bindSimpleToggle(this.els.dateToggle, "showDate", false);
     this.bindSimpleToggle(this.els.tempUnit, "tempUnit", "imperial");
     this.bindSimpleToggle(this.els.tempDisplayToggle, "tempDisplayMode", true);
-    this.bindSimpleToggle(this.els.todo, "showTodo", true);
     this.bindSimpleToggle(this.els.apps, "showApps", true);
     this.bindSimpleToggle(this.els.ai, "showAiTools", true);
     this.bindSimpleToggle(this.els.autoThemeToggle, "autoTheme", false);
@@ -1711,12 +1708,6 @@ export class SettingsManager {
 
       this.renderShortcutEditor();
 
-      if (state.get("defaultTasksPinned")) {
-        import("../utils.js").then((utils) => {
-          utils.completeDefaultTask("dt-1");
-        });
-      }
-
       setTimeout(() => this.els.btn.classList.remove("animating"), 400);
     });
 
@@ -1856,10 +1847,6 @@ export class SettingsManager {
         this.disableAutoTheme();
         this.applyDarkModePreference(this.els.dark.checked);
         this.recordDarkModeToggleUse();
-
-        import("../utils.js").then((utils) => {
-          utils.completeDefaultTask("dt-5");
-        });
       });
     }
 
@@ -1870,10 +1857,6 @@ export class SettingsManager {
         } else {
           state.set("autoTheme", false);
         }
-
-        import("../utils.js").then((utils) => {
-          utils.completeDefaultTask("dt-5");
-        });
       });
     }
 
@@ -1895,10 +1878,6 @@ export class SettingsManager {
             return;
           }
           this.disableAutoTheme();
-
-          import("../utils.js").then((utils) => {
-            utils.completeDefaultTask("dt-5");
-          });
 
           if (state.get("darkMode")) {
             state.set("darkMode", false);
@@ -1957,12 +1936,6 @@ export class SettingsManager {
     if (this.els.infoBtn) {
       this.els.infoBtn.addEventListener("click", () => {
         this.openInfoModal();
-
-        if (state.get("defaultTasksPinned")) {
-          import("../utils.js").then((utils) => {
-            utils.completeDefaultTask("dt-2");
-          });
-        }
       });
     }
     if (this.els.infoClose) {
@@ -2327,7 +2300,6 @@ export class SettingsManager {
     if (isGradient) this.applyGradientTheme(theme);
     else this.applyNormalTheme(theme);
     this.recordThemePresetUse(theme.id);
-    completeDefaultTask("dt-5");
     return true;
   }
 

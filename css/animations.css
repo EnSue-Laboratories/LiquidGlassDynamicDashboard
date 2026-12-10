@@ -107,7 +107,7 @@ html.disable-animations *::after {
 }
 
 /* Animation-disabled visibility */
-html.disable-animations #pinned-tasks-widget:not(.hidden) {
+html.disable-animations #pinned-note-widget:not(.hidden) {
   opacity: 1 !important;
   transform: none !important;
 }

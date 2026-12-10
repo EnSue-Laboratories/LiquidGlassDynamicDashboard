@@ -1,4 +1,4 @@
-/* Widgets (weather, search, quotes, tasks) */
+/* Widgets (weather, search, quotes, notes) */
 .widget-container {
   background-color: var(--bg-secondary);
   border-radius: 24px;
@@ -574,13 +574,31 @@ html.disable-animations #search-dropdown.closing {
   opacity: 0.5;
 }
 
-/* Pinned tasks */
-#pinned-tasks-widget {
-  padding: 1.5rem;
+/* Pinned note */
+#pinned-note-widget {
+  padding: 0;
   display: flex;
   flex-direction: column;
   opacity: 0;
   animation: popup-scale 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.5s both;
+}
+.pinned-note-open {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  padding: 1.5rem;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pinned-note-open:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -4px;
 }
 .pinned-title {
   font-size: 0.9rem;
@@ -590,38 +608,17 @@ html.disable-animations #search-dropdown.closing {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-#pinned-tasks-widget ul {
-  list-style: none;
-  padding: 0;
-  margin: 5px 0 0 0;
-}
-
-#pinned-tasks-widget li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 4px 0;
-  margin: 0;
+.pinned-note-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+  margin-top: 5px;
   font-size: 0.95rem;
-  color: var(--text-primary);
   line-height: 1.4;
-}
-
-#pinned-tasks-widget li::before {
-  content: "•";
-  display: block;
-  color: var(--text-primary);
-  opacity: 0.7;
-  width: 6px;
-  text-align: left;
-}
-
-.pinned-task-dot {
-  display: none;
-}
-.pinned-task-text {
-  flex-grow: 1;
-  word-break: break-word;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 #history-modal-btn {

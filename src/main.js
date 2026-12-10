@@ -5,7 +5,7 @@ import { Clock } from "./modules/clock.js";
 import { Weather } from "./modules/weather.js";
 import { Search } from "./modules/search.js";
 import { QuoteWidget } from "./modules/quotes.js";
-import { TodoManager } from "./modules/todo.js";
+import { migrateTodosToNote, NotepadManager } from "./modules/notepad.js";
 import { AppGrid } from "./modules/apps.js";
 import { AiTools } from "./modules/aitools.js";
 import { Shortcuts } from "./modules/shortcuts.js";
@@ -18,7 +18,6 @@ import {
 import { KeyboardManager } from "./modules/keyboard.js";
 import { CommandPalette } from "./modules/palette.js";
 import { ZenModeController } from "./modules/zenMode.js";
-import { initializeDefaultTasks } from "./utils.js";
 import { isYddStorageKey } from "./storageKeys.js";
 
 // Startup migration
@@ -278,31 +277,9 @@ document.addEventListener("DOMContentLoaded", () => {
   initialize("Quote", () => new QuoteWidget());
 
   // Data migration
-  initialize("To-Do migration", () => {
-    const oldTodosJson = localStorage.getItem("todos");
-    if (oldTodosJson) {
-      const parsed = JSON.parse(oldTodosJson);
-      if (
-        Array.isArray(parsed) &&
-        parsed.length > 0 &&
-        typeof parsed[0] === "string"
-      ) {
-        console.log("Migrating older To-Do list format to v2.1 objects...");
-        const migrated = parsed.map((taskString, index) => ({
-          id: Date.now() + index,
-          text: taskString,
-          completed: false,
-          pinned: false,
-        }));
-        localStorage.setItem("todos", JSON.stringify(migrated));
-        console.log("V2.1 To-Do Migration Complete.");
-      }
-    }
-  });
+  initialize("Notepad migration", () => migrateTodosToNote());
 
-  initialize("Welcome tasks", () => initializeDefaultTasks());
-
-  initialize("To-Do", () => new TodoManager());
+  initialize("Notepad", () => new NotepadManager());
   initialize("Google Apps", () => new AppGrid());
   initialize("AI Tools", () => new AiTools());
   initialize("Shortcuts", () => new Shortcuts());
