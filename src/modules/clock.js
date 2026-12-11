@@ -182,7 +182,7 @@ const PERIOD_QUIPS = Object.freeze({
     "Reward = -∞. Close the laptop.",
     "3 AM commits: tomorrow's postmortem.",
     "Claude is concerned for your wellbeing.",
-    "Kill -9 yourself to bed.",
+    "kill -9 the laptop. Bed.",
   ],
 });
 // Share of page loads that show a quip (period or any-time) instead of a
