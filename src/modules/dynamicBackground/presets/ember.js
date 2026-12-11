@@ -57,6 +57,11 @@ float emSdPolar(float r, float R, float Rm, float Rp) {
 float emWave(float x, float t, float w, float ph) {
   return sin(x + t * w + ph) - sin(x + ph);
 }
+// Two such waves at unrelated rates, scaled to stay within -1..1: an
+// unhurried swing that never quite repeats.
+float emSwing(float t, float w1, float ph1, float w2, float ph2) {
+  return (emWave(0.0, t, w1, ph1) + 0.5 * emWave(0.0, t, w2, ph2)) / 3.0;
+}
 vec3 emRgb(float r, float g, float b) {
   return vec3(r, g, b) / 255.0;
 }
@@ -68,27 +73,39 @@ vec3 scene(vec2 uv, vec2 p, float t) {
   float rimW = 1.4 * qpx + 0.0011;
 
   // ---- motion -------------------------------------------------------------
-  // Each form rides its own slow, long-wavelength drift, so they lean and
-  // swell independently; everything painted on a form moves with it. The
-  // drift is kept small where two forms nearly touch.
+  // The whole group sways, nearer forms a little further than the ones
+  // behind, and each form also leans about the point where it comes closest
+  // to its neighbour: far ends swing wide while the narrow gaps between
+  // forms never close. Everything painted on a form moves with it. A slow,
+  // long-wavelength drift on top keeps the outlines soft and alive.
   float settle = 1.0 - uIntro;
   vec2 par = uPointer * 0.004;
-  float ampU = 0.0035 + 0.0060 * smoothstep(0.75, 0.15, q.x);
-  vec2 qU = q + par * 1.6 + ampU * vec2(
+  vec2 sway = vec2(0.018 * emSwing(t, 0.45, 0.4, 0.26, 2.0), 0.011 * emSwing(t, 0.36, 1.7, 0.49, 0.3));
+  float leanB = 0.032 * emSwing(t, 0.41, 2.9, 0.22, 1.1);
+  float leanU = 0.030 * emSwing(t, 0.36, 0.9, 0.50, 3.6);
+  float leanR = 0.034 * emSwing(t, 0.47, 4.2, 0.28, 0.2);
+
+  const vec2 hingeU = vec2(0.86, 0.45);
+  float ampU = 0.0022 + 0.0060 * smoothstep(0.75, 0.15, q.x);
+  vec2 qU = hingeU + rot(leanU) * (q - hingeU) + sway + par * 1.6 + ampU * vec2(
     emWave(q.y * 2.1, t, 0.23, 0.3) + 0.6 * emWave(q.x * 1.7, t, -0.17, 1.9),
     emWave(q.x * 2.4, t, 0.19, 4.1) + 0.6 * emWave(q.y * 1.3, t, -0.29, 2.2));
   qU = vec2(0.45, -0.1) + (qU - vec2(0.45, -0.1)) * (1.0 + 0.05 * settle);
 
+  const vec2 hingeB = vec2(0.80, 0.52);
   vec2 cS = vec2(1.43, 0.47);
-  float ampB = 0.0035 + 0.0070 * smoothstep(1.15, 1.6, q.x) * smoothstep(0.95, 0.6, q.y);
-  vec2 qB = q - par + ampB * vec2(
+  vec2 qLean = hingeB + rot(leanB) * (q - hingeB);
+  float ampB = 0.0022 + 0.0070 * smoothstep(1.15, 1.6, q.x) * smoothstep(0.95, 0.6, q.y);
+  vec2 qB = qLean + 0.7 * sway - par + ampB * vec2(
     emWave(q.y * 1.6, t, -0.21, 2.6) + 0.6 * emWave(q.x * 1.2, t, 0.27, 0.8),
     emWave(q.x * 1.9, t, 0.16, 1.4) + 0.6 * emWave(q.y * 2.2, t, -0.24, 3.3));
   // The sphere breathes.
-  float breathe = 0.02 * emWave(0.0, t, 0.26, 0.7) - 0.035 * settle;
+  float breathe = 0.026 * emSwing(t, 0.39, 0.7, 0.21, 2.4) - 0.035 * settle;
   qB -= (qB - cS) * breathe * smoothstep(0.62, 0.30, length(qB - cS));
 
-  vec2 qR = q + par * 2.4 + 0.0030 * vec2(
+  // The small form rides the swell's lean and adds its own.
+  const vec2 hingeR = vec2(1.47, 1.08);
+  vec2 qR = hingeR + rot(leanR) * (qLean - hingeR) + 1.2 * sway + par * 2.4 + 0.0025 * vec2(
     emWave(q.y * 1.8, t, 0.25, 5.0) + 0.6 * emWave(q.x * 1.4, t, -0.2, 0.9),
     emWave(q.x * 2.0, t, -0.18, 2.4) + 0.6 * emWave(q.y * 1.5, t, 0.31, 4.4));
   qR = vec2(1.9, 1.2) + (qR - vec2(1.9, 1.2)) * (1.0 + 0.05 * settle);
@@ -113,7 +130,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
   vec2 vS = qB - cS;
   float angS = atan(vS.y, vS.x);
   // The cool key light swings slowly around the sphere.
-  float lightA = -0.64 + 0.16 * emWave(0.0, t, 0.19, 2.0) + 0.10 * uPointer.x;
+  float lightA = -0.64 + 0.2 * emWave(0.0, t, 0.24, 2.0) + 0.10 * uPointer.x;
   float face = pow(max(cos(angS - lightA), 0.0), 2.1);
 
   vec3 col = emRgb(9.0, 9.0, 16.0);
@@ -131,7 +148,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
     // sphere near the top and spreading into a long red tail lower down.
     float yy = qB.y - 0.5;
     float xc = 0.56 + 0.62 * yy - 0.12 * yy * yy
-      + 0.016 * emWave(qB.y * 3.0, t, 0.33, 1.2) + 0.006 * uPointer.x;
+      + 0.028 * emWave(qB.y * 3.0, t, 0.33, 1.2) + 0.006 * uPointer.x;
     float dx = qB.x - xc;
     float ax = abs(dx);
     float wl = mix(0.30, 0.205, smoothstep(0.55, 0.65, qB.y)) + 0.07 * smoothstep(0.85, 1.05, qB.y);
@@ -191,7 +208,7 @@ vec3 scene(vec2 uv, vec2 p, float t) {
   // ---- the form hanging from the top left ---------------------------------
   {
     float e = max(-dU, 0.0);
-    float xr = 0.605 - 0.25 * qU.y - 0.7 * qU.y * qU.y + 0.008 * emWave(qU.y * 4.0, t, -0.29, 2.5);
+    float xr = 0.605 - 0.25 * qU.y - 0.7 * qU.y * qU.y + 0.014 * emWave(qU.y * 4.0, t, -0.29, 2.5);
     float dx = qU.x - xr;
     float wl = 0.12 + 0.06 * smoothstep(0.15, 0.35, qU.y);
     float wr = 0.13 + 0.01 * smoothstep(0.05, 0.25, qU.y) + 0.03 * smoothstep(0.25, 0.38, qU.y);
