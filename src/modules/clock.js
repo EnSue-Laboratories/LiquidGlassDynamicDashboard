@@ -111,55 +111,48 @@ const GREETING_VARIANTS = Object.freeze({
 });
 
 // Greeting selection
-function getLocalDateKey(date) {
-  return `${date.getFullYear()}-${
-    String(date.getMonth() + 1).padStart(2, "0")
-  }-${String(date.getDate()).padStart(2, "0")}`;
-}
+// A fresh line is picked on each page load, then held for the rest of the
+// period so the per-second update doesn't reshuffle it. The last index shown
+// per period is remembered so a refresh doesn't repeat the same line.
+const sessionGreetingIndex = {};
 
-function getDateFallbackGreetingIndex(date, period, variantCount) {
-  const dateKey = `${getLocalDateKey(date)}:${period}`;
-  let hash = 0;
-
-  for (let index = 0; index < dateKey.length; index++) {
-    hash = (hash * 31 + dateKey.charCodeAt(index)) | 0;
-  }
-
-  return (hash >>> 0) % variantCount;
-}
-
-function getDailyGreetingIndex(date, period, variantCount) {
-  const dateKey = getLocalDateKey(date);
-
+function readLastGreetingIndexes() {
   try {
     const stored = JSON.parse(
       localStorage.getItem(DAILY_GREETING_STORAGE_KEY) || "null",
     );
-    const selections = stored?.date === dateKey &&
-        stored.selections &&
-        typeof stored.selections === "object" &&
-        !Array.isArray(stored.selections)
-      ? { ...stored.selections }
+    return stored?.last && typeof stored.last === "object" &&
+        !Array.isArray(stored.last)
+      ? { ...stored.last }
       : {};
-    const storedIndex = selections[period];
+  } catch {
+    return {};
+  }
+}
 
-    if (
-      Number.isInteger(storedIndex) &&
-      storedIndex >= 0
-    ) {
-      return storedIndex % variantCount;
-    }
+function getGreetingIndex(period, variantCount) {
+  const cached = sessionGreetingIndex[period];
+  if (Number.isInteger(cached) && cached < variantCount) return cached;
 
-    const selectedIndex = Math.floor(Math.random() * variantCount);
-    selections[period] = selectedIndex;
+  const last = readLastGreetingIndexes();
+  const previous = last[period];
+  let selectedIndex = Math.floor(Math.random() * variantCount);
+  if (variantCount > 1 && selectedIndex === previous) {
+    selectedIndex = (selectedIndex + 1 +
+      Math.floor(Math.random() * (variantCount - 1))) % variantCount;
+  }
+
+  sessionGreetingIndex[period] = selectedIndex;
+  last[period] = selectedIndex;
+  try {
     localStorage.setItem(
       DAILY_GREETING_STORAGE_KEY,
-      JSON.stringify({ date: dateKey, selections }),
+      JSON.stringify({ last }),
     );
-    return selectedIndex;
   } catch {
-    return getDateFallbackGreetingIndex(date, period, variantCount);
+    // Storage unavailable: still random per load, just without repeat-avoidance.
   }
+  return selectedIndex;
 }
 
 // Clock widget
@@ -433,7 +426,7 @@ export class Clock {
 
     const variants = GREETING_VARIANTS[period];
     const selectedGreeting =
-      variants[getDailyGreetingIndex(now, period, variants.length)];
+      variants[getGreetingIndex(period, variants.length)];
     const dayName = WEEKDAYS[now.getDay()];
     let greeting = selectedGreeting.replace("{day}", dayName);
 
