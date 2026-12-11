@@ -47,6 +47,7 @@ const GREETING_VARIANTS = Object.freeze({
     "Read the arXiv feed yet?",
     "Claude, ego!",
     "Ego get 'em!",
+    "Zero-shot morning.",
   ],
   afternoon: [
     "Good afternoon",
@@ -110,13 +111,39 @@ const GREETING_VARIANTS = Object.freeze({
   ],
 });
 
+// Time-agnostic quips: can appear in any period and are shown as-is,
+// without the user's name appended.
+const GREETING_QUIPS = Object.freeze([
+  "Hallucination-free. Probably.",
+  "Powered by Gemini & vibes.",
+  "Temperature: 0.7.",
+  "1M tokens, zero focus.",
+  "Counting R's in strawberry...",
+  "Gemini approves this UI.",
+  "Prompted to perfection.",
+  "Descending the gradient.",
+  "Overfitting to coffee.",
+  "No NaNs today.",
+  "Seed: 42.",
+  "Escaping local minima.",
+  "Low loss, high vibes.",
+  "99% confident.",
+  "Weights initialized.",
+  "Blurring yesterday's bugs.",
+  "Crystal clear KPIs.",
+  "Frosted & focused.",
+  "60 FPS, O(n²) backend.",
+]);
+// Share of page loads that show a quip instead of a time-of-day greeting.
+const QUIP_CHANCE = 0.3;
+
 // Greeting selection
 // A fresh line is picked on each page load, then held for the rest of the
-// period so the per-second update doesn't reshuffle it. The last index shown
-// per period is remembered so a refresh doesn't repeat the same line.
-const sessionGreetingIndex = {};
+// period so the per-second update doesn't reshuffle it. The last line shown
+// per period is remembered so a refresh doesn't repeat it.
+const sessionGreeting = {};
 
-function readLastGreetingIndexes() {
+function readLastGreetings() {
   try {
     const stored = JSON.parse(
       localStorage.getItem(DAILY_GREETING_STORAGE_KEY) || "null",
@@ -130,20 +157,25 @@ function readLastGreetingIndexes() {
   }
 }
 
-function getGreetingIndex(period, variantCount) {
-  const cached = sessionGreetingIndex[period];
-  if (Number.isInteger(cached) && cached < variantCount) return cached;
+function randomItem(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
 
-  const last = readLastGreetingIndexes();
-  const previous = last[period];
-  let selectedIndex = Math.floor(Math.random() * variantCount);
-  if (variantCount > 1 && selectedIndex === previous) {
-    selectedIndex = (selectedIndex + 1 +
-      Math.floor(Math.random() * (variantCount - 1))) % variantCount;
+function pickGreeting(period, variants) {
+  const cached = sessionGreeting[period];
+  if (cached) return cached;
+
+  const last = readLastGreetings();
+  let pick;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    pick = Math.random() < QUIP_CHANCE
+      ? { text: randomItem(GREETING_QUIPS), quip: true }
+      : { text: randomItem(variants), quip: false };
+    if (pick.text !== last[period]) break;
   }
 
-  sessionGreetingIndex[period] = selectedIndex;
-  last[period] = selectedIndex;
+  sessionGreeting[period] = pick;
+  last[period] = pick.text;
   try {
     localStorage.setItem(
       DAILY_GREETING_STORAGE_KEY,
@@ -152,7 +184,7 @@ function getGreetingIndex(period, variantCount) {
   } catch {
     // Storage unavailable: still random per load, just without repeat-avoidance.
   }
-  return selectedIndex;
+  return pick;
 }
 
 // Clock widget
@@ -424,11 +456,10 @@ export class Clock {
     else if (hour >= 20 && hour < 24) period = "night";
     else period = "lateNight";
 
-    const variants = GREETING_VARIANTS[period];
-    const selectedGreeting =
-      variants[getGreetingIndex(period, variants.length)];
+    const selected = pickGreeting(period, GREETING_VARIANTS[period]);
     const dayName = WEEKDAYS[now.getDay()];
-    let greeting = selectedGreeting.replace("{day}", dayName);
+    let greeting = selected.text.replace("{day}", dayName);
+    if (selected.quip) return greeting;
 
     const cleanName = String(state.get("userName") || "")
       .trim()
