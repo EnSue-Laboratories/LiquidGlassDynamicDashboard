@@ -8,7 +8,7 @@ step, no network or image assets (extension CSP `script-src 'self'`).
 | `index.js` | Controller: decides when a preset is active, sizes the canvas, runs the frame loop, measures the page layout, publishes the glass contract. |
 | `renderer.js` | Minimal WebGL2 full-screen renderer; compiles one program per preset on demand. |
 | `shaderCommon.js` | Shared GLSL: uniforms, noise, metal/studio lighting, calm region, edge blend to the browser frame colour, tonemap, dithering. |
-| `presets/*.js` | One scene per file (`id`, `name`, `stillTime`, optional `accent` and `anchor`, GLSL `source` defining `vec3 scene(vec2 uv, vec2 p, float t)`). |
+| `presets/*.js` | One scene per file (`id`, `name`, `stillTime`, optional `accent`, `anchor` and `fullFrame`, GLSL `source` defining `vec3 scene(vec2 uv, vec2 p, float t)`). |
 | `settingsSection.js` | Full-settings section, Mini-settings select, and `selectDynamicBackground(id)`. |
 | `thumbnails.js` | Renders real shader thumbnails on a throwaway context for the picker. |
 
@@ -64,6 +64,23 @@ zero when motion is off), `uAccent`, `uGround` + `uEdge` (browser frame colour
 and how strongly the viewport edges ease into it), `uBrightness` (the
 Background Brightness slider: below 0 darkens, above 0 raises the floor
 toward and past the frame colour, screen-style), `uPx`.
+
+## Full-frame scenes
+
+Ember, Petal and Dusk are each one composed picture rather than a layout
+that follows the page. They set `fullFrame: true`, which skips the quiet
+patch behind the widget column (`uCalm` stays empty), and they ignore
+`uHero`, `uText`, `uAnchor` and `uAccent`. Their conventions:
+
+- `frame16x9(p)` gives picture coordinates (x 0..2, y 0..1.125, top-down) on
+  a 16:9 frame that always covers the canvas; other aspect ratios crop it
+  around the centre.
+- They paint and blend in display colour and return `fromDisplay(col)`, the
+  inverse of `main()`'s tonemap and gamma, so the palette reaches the screen
+  as written.
+- Outlines are spline tables (`crom`) over an angle or an axis. Motion is
+  written as offsets that are zero at `t = 0`, so `stillTime: 0` (the still
+  frame and the picker thumbnail) is the picture exactly as composed.
 
 ## Background brightness
 
