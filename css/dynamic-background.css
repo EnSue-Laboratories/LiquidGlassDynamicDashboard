@@ -76,6 +76,23 @@ body[data-dynamic-bg="dusk"],
       #1a0707 100%);
 }
 
+html[data-dynamic-bg-preload="petal"],
+body[data-dynamic-bg="petal"],
+.ydd-dbg-thumb[data-preset="petal"] {
+  --ydd-dbg-base: #000;
+  --ydd-dbg-fallback:
+    radial-gradient(22% 20% at 84% 12%, rgba(130, 88, 48, 0.9) 0%,
+      rgba(130, 88, 48, 0) 100%),
+    radial-gradient(14% 30% at 8% 54%, rgba(205, 72, 122, 0.85) 0%,
+      rgba(205, 72, 122, 0) 100%),
+    radial-gradient(30% 10% at 30% 98%, rgba(200, 70, 115, 0.8) 0%,
+      rgba(200, 70, 115, 0) 100%),
+    radial-gradient(38% 20% at 30% 22%, rgba(175, 35, 30, 0.9) 0%,
+      rgba(175, 35, 30, 0) 100%),
+    radial-gradient(42% 58% at 82% 56%, rgba(150, 15, 30, 0.95) 0%,
+      rgba(150, 15, 30, 0) 100%);
+}
+
 /* Scenes sit on deep neutral blacks right up to the page edges. */
 html[data-dynamic-bg-preload] body,
 body[data-dynamic-bg] {
