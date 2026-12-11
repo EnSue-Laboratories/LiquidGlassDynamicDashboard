@@ -1,4 +1,7 @@
 import bronze from "./bronze.js";
+import dusk from "./dusk.js";
+import ember from "./ember.js";
+import petal from "./petal.js";
 import seam from "./seam.js";
 import trail from "./trail.js";
 
@@ -7,6 +10,9 @@ export const PRESETS = Object.freeze([
   bronze,
   trail,
   seam,
+  ember,
+  petal,
+  dusk,
 ]);
 
 export const DEFAULT_PRESET_ID = "bronze";

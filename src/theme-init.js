@@ -425,7 +425,7 @@ try {
 
   // Dynamic background preload: paint the preset's static fallback on first
   // paint so the canvas can cross-fade in without a flash of the old theme.
-  var DYNAMIC_BG_IDS = ["bronze", "trail", "seam"];
+  var DYNAMIC_BG_IDS = ["bronze", "trail", "seam", "ember", "petal", "dusk"];
   var dynamicBgFrame = readStoredString(
     localStorage.getItem("dynamicBgFrame"),
     "#1e1e1e",

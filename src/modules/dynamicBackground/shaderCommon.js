@@ -229,6 +229,30 @@ vec3 tonemap(vec3 c) {
   c = max(c, 0.0);
   return c * (1.0 + c / 9.0) / (1.0 + c);
 }
+
+// ---- scenes composed on a fixed 16:9 frame -------------------------------
+
+// Frame coordinates for scenes laid out as one fixed picture: x runs 0..2
+// left to right, y runs 0..1.125 top to bottom. The frame always covers the
+// canvas; other aspect ratios crop it around the centre.
+vec2 frame16x9(vec2 p) {
+  float s = min(1.0, (16.0 / 9.0) / (uRes.x / uRes.y));
+  return vec2(1.0 + p.x * s * 1.125, 0.5625 - p.y * s * 1.125);
+}
+
+// Catmull-Rom segment from b to c (a and d are the neighbouring knots).
+float crom(float a, float b, float c, float d, float f) {
+  return b + 0.5 * f * (c - a + f * (2.0 * a - 5.0 * b + 4.0 * c - d + f * (3.0 * (b - c) + d - a)));
+}
+
+// Display colour (0..1, as it should reach the screen) to the linear value
+// scene() returns: the inverse of main()'s tonemap and gamma. Lets a scene
+// paint and blend in display space with an exact palette.
+vec3 fromDisplay(vec3 d) {
+  vec3 l = pow(clamp(d, 0.0, 1.0), vec3(2.2));
+  vec3 b = 1.0 - l;
+  return 4.5 * (sqrt(b * b + l * (4.0 / 9.0)) - b);
+}
 `;
 
 const FOOTER = `

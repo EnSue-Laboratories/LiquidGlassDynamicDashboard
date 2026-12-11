@@ -68,7 +68,7 @@ export function renderThumbnails(onEach, layout = null, accentFor = null) {
           cssHeight: VIRTUAL_CSS_HEIGHT,
           anchor: thumbAnchor,
           hero: live.hero,
-          calm: live.calm,
+          calm: preset.fullFrame ? undefined : live.calm,
           text: live.text || DEFAULT_LAYOUT.text,
           accent: accentFor?.(preset) || preset.accent,
         })) {

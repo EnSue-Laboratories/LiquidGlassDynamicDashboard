@@ -415,7 +415,8 @@ export class DynamicBackground {
       pointerY: this.pointer.y,
       anchor: this.layout?.anchor,
       hero: this.layout?.hero,
-      calm: this.layout?.calm,
+      // Full-frame scenes are one composed picture: no quiet patch in it.
+      calm: this.activePreset?.fullFrame ? undefined : this.layout?.calm,
       text: this.layout?.text,
       accent: this.getAccent(),
       ground: this.getGround(),
