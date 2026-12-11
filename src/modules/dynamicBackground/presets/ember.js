@@ -7,6 +7,8 @@ export default {
   id: "ember",
   name: "Ember",
   stillTime: 0,
+  // The drifts below are written slow; this is the pace they play at.
+  timeScale: 1.5,
   fullFrame: true,
   source: `
 // Outlines as polar radius tables (64 knots around each form's centre) and,
