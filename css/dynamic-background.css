@@ -66,6 +66,16 @@ body[data-dynamic-bg="ember"],
       rgba(46, 48, 70, 0) 100%);
 }
 
+html[data-dynamic-bg-preload="dusk"],
+body[data-dynamic-bg="dusk"],
+.ydd-dbg-thumb[data-preset="dusk"] {
+  --ydd-dbg-base: #05021f;
+  --ydd-dbg-fallback:
+    linear-gradient(130deg, #05021f 0%, #12162c 24%, #2a2412 40%, #000 44%,
+      #000 45.5%, #ff5f00 48.5%, #ff5a08 66%, #fa3214 75%, #1e0808 83%,
+      #1a0707 100%);
+}
+
 /* Scenes sit on deep neutral blacks right up to the page edges. */
 html[data-dynamic-bg-preload] body,
 body[data-dynamic-bg] {
