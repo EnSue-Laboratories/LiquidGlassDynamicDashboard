@@ -134,8 +134,60 @@ const GREETING_QUIPS = Object.freeze([
   "Frosted & focused.",
   "60 FPS, O(n²) backend.",
 ]);
-// Share of page loads that show a quip instead of a time-of-day greeting.
-const QUIP_CHANCE = 0.3;
+// Time-specific quips: same no-name rule, but only shown in their period.
+const PERIOD_QUIPS = Object.freeze({
+  earlyMorning: [
+    "Cold start. Brain still loading weights.",
+    "Reward signal: negative. Coffee required.",
+    "Awake? Must be an off-by-one error.",
+    "Even GPT refuses to be cheerful at 5 AM.",
+    "Cron job called. Unfortunately, you answered.",
+    "Discount factor γ = 0. Surviving the next 5 minutes.",
+  ],
+  morning: [
+    "Time to Claude your way through standup.",
+    "Today's policy: epsilon-greedy for caffeine.",
+    "Gemini-ing a reason to attend this sync.",
+    "Git blame says yesterday-you did this.",
+    "RLHF trained me to say 'Good morning.'",
+    "GPT'd the boilerplate, praying for prod.",
+  ],
+  afternoon: [
+    "Claude-ing this legacy code until it confesses.",
+    "Reward hacking my way to 5 PM.",
+    "Works locally. Ship it and mute Slack.",
+    "Gemini-d the regex. Nobody touch it.",
+    "Sparse rewards, dense Jira tickets.",
+    "LGTM. (Didn't read a single line.)",
+  ],
+  evening: [
+    "KL divergence from work-life balance: critical.",
+    "Just one small refactor. Famous last tokens.",
+    "The sun set. Your build still failed.",
+    "Reward shaping yourself into overtime.",
+    "Gemini says stop. Jira says suffer.",
+    "Deploying on evening vibes. Bold policy.",
+  ],
+  night: [
+    "Vibe-coding straight into a segfault.",
+    "GPT-ing into the void. Void returned undefined.",
+    "Bellman equation says go to bed.",
+    "Pushing straight to main. Feel something.",
+    "Claude can't apologize its way out of this bug.",
+    "Your biological context window is full.",
+  ],
+  lateNight: [
+    "Terminal state reached. Why are you awake?",
+    "Segfault in circadian rhythm (core dumped).",
+    "Reward = -∞. Close the laptop.",
+    "3 AM commits: tomorrow's postmortem.",
+    "Claude is concerned for your wellbeing.",
+    "kill -9 the laptop. Bed.",
+  ],
+});
+// Share of page loads that show a quip (period or any-time) instead of a
+// time-of-day greeting.
+const QUIP_CHANCE = 0.5;
 
 // Greeting selection
 // A fresh line is picked on each page load, then held for the rest of the
@@ -166,10 +218,19 @@ function pickGreeting(period, variants) {
   if (cached) return cached;
 
   const last = readLastGreetings();
+  const periodQuips = PERIOD_QUIPS[period] || [];
   let pick;
   for (let attempt = 0; attempt < 5; attempt++) {
     pick = Math.random() < QUIP_CHANCE
-      ? { text: randomItem(GREETING_QUIPS), quip: true }
+      ? {
+        // Split quips evenly between this period's and the any-time pool.
+        text: randomItem(
+          periodQuips.length && Math.random() < 0.5
+            ? periodQuips
+            : GREETING_QUIPS,
+        ),
+        quip: true,
+      }
       : { text: randomItem(variants), quip: false };
     if (pick.text !== last[period]) break;
   }
